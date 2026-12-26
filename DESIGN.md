@@ -55,8 +55,7 @@ Numbers that change use tabular figures. Never set text in all capitals.
 
 - Base controls are Coss UI copies in `src/ui`. Restyle them through tokens.
 - Icons are Phosphor, regular weight. Filled icons mark a verdict or the Run and Stop state.
-- **Run** is the only button with the raised keycap finish. Keep it the only one on a screen, apart from
-  the arrow that opens a problem.
+- **Run** is the only button with the raised keycap finish (`.keycap`). Keep it that way.
 - An icon without a label needs a tooltip, with its shortcut if it has one.
 - Motion is short and explains a change. Respect the reduced motion setting.
 
