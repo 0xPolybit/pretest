@@ -244,7 +244,7 @@ export function TestsPane({
 
 function Block({ title, meta, copy, children }: { title: string; meta?: string; copy?: () => void; children: ReactNode }) {
   return (
-    <div className="group flex min-h-0 min-w-0 flex-col rounded-lg bg-muted">
+    <div className="group flex min-h-0 min-w-0 flex-col rounded-sm bg-muted">
       <div className="flex h-9 shrink-0 items-center gap-2 ps-3 pe-1 text-muted-foreground text-sm">
         <h3 className="flex-1 truncate">{title}</h3>
         {meta && <span className="truncate tabular-nums">{meta}</span>}
