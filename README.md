@@ -1,1 +1,122 @@
-# pretest
+<div align="center">
+  <img src="assets/icon.svg" width="88" height="88" alt="">
+  <h1>Pretest</h1>
+  <p><b>A focused desktop IDE for Codeforces.</b><br>Read the problem, write the code and run the pretests in one window.</p>
+  <p>
+    <a href="https://github.com/0xPolybit/pretest/actions/workflows/ci.yml"><img src="https://github.com/0xPolybit/pretest/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2468f2" alt="MIT license"></a>
+  </p>
+</div>
+
+![Pretest with a Codeforces problem on the left, a C++ solution on the right and the pretests passing below it](assets/screenshot.png)
+
+Pretest is a rebuild of [CP Ally IDE](https://github.com/0xPolybit/cp-ally-ide) in Rust and
+[Tauri 2](https://tauri.app). It is a personal project and is not affiliated with Codeforces.
+
+## Features
+
+- **Open any problem** by its code (`1971D`) or its link. Statements keep their maths and images, and are
+  saved for offline use.
+- **Run the pretests** with one key. Sample tests load by themselves, and you can add, import and export
+  your own.
+- **Verdicts you know**, such as "Wrong answer on pretest 2", with time, memory and the first line that
+  differs.
+- **Real limits.** Each test has a time limit and an output limit. Peak memory is measured but not
+  limited. Stop ends everything your program started.
+- **15 languages**, with your code kept separately for each problem and language.
+- **Your work is safe.** Code saves as you type, and the last three snapshots can be restored.
+- **Your profile.** Add your handle to see your rating, solved count, streak and whether you have solved the
+  open problem.
+- **Dark, Black and Light** themes.
+
+Pretest does not log in to Codeforces. **Submit** copies your code and opens the submit page in your browser.
+
+## Install
+
+There is no packaged release yet. To build Pretest yourself you need:
+
+- [Node.js](https://nodejs.org) 24
+- [Rust](https://rustup.rs) 1.95 or later
+- The [Tauri prerequisites](https://tauri.app/start/prerequisites/) for your system
+
+```bash
+git clone https://github.com/0xPolybit/pretest.git
+cd pretest
+npm install
+npm run tauri build
+```
+
+The installer is written to `src-tauri/target/release/bundle`.
+
+Pretest is developed and used on Windows. The back end is also tested on Linux and macOS, but the app itself
+has not been tried there.
+
+## Languages
+
+Pretest uses the compilers on your computer. Each command must be on your `PATH`.
+
+| Language | Needs | Language | Needs |
+|---|---|---|---|
+| C++17, C++20 | `g++` | JavaScript | `node` |
+| C11 | `gcc` | Kotlin | `kotlinc`, `java` |
+| Java | `javac`, `java` | C# | `csc` |
+| Python | `py`, `python3` or `python` | PHP | `php` |
+| PyPy | `pypy3` or `pypy` | Ruby | `ruby` |
+| Rust | `rustc` | Perl | `perl` |
+| Go | `go` | Scala | `scalac`, `scala` |
+
+## Shortcuts
+
+On macOS, use <kbd>Cmd</kbd> in place of <kbd>Ctrl</kbd>.
+
+| Keys | Action |
+|---|---|
+| <kbd>Ctrl</kbd> <kbd>N</kbd> | Open a problem |
+| <kbd>Ctrl</kbd> <kbd>E</kbd> | Empty editor |
+| <kbd>Ctrl</kbd> <kbd>R</kbd> or <kbd>Ctrl</kbd> <kbd>Enter</kbd> | Run all pretests |
+| <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>T</kbd> | Add a pretest |
+| <kbd>Ctrl</kbd> <kbd>F</kbd> / <kbd>Ctrl</kbd> <kbd>H</kbd> | Find / replace |
+| <kbd>Ctrl</kbd> <kbd>G</kbd> | Go to line |
+| <kbd>Ctrl</kbd> <kbd>+</kbd> / <kbd>-</kbd> / <kbd>0</kbd> | Larger, smaller or default text, in the panel you are using |
+| <kbd>Ctrl</kbd> <kbd>P</kbd> | Preferences |
+
+## Importing pretests
+
+Import a `.json` or `.txt` file, or paste from the clipboard. Exports from CP Ally work too.
+
+```json
+[{ "input": "1\n0101\n", "expected": "3\n" }]
+```
+
+```text
+Input:
+1
+0101
+Expected:
+3
+```
+
+## Links
+
+Installed copies open `pretest://` links, for example `pretest://problem/1971D`.
+
+## Safety
+
+Solutions run as normal programs with your own permissions. The limits stop runaway code, but they are not a
+sandbox, so only run code you trust.
+
+## Development
+
+```bash
+npm run tauri dev                                 # run the app
+npm test                                          # front-end tests
+cargo test --manifest-path src-tauri/Cargo.toml   # back-end tests; needs Python and rustc
+```
+
+The interface is React and TypeScript in `src`. Everything that touches files, processes or the network is
+Rust in `src-tauri`. See [AGENTS.md](AGENTS.md) for the layout and project rules, and [DESIGN.md](DESIGN.md)
+for the design.
+
+## License
+
+[MIT](LICENSE)
