@@ -24,7 +24,7 @@ const theme = EditorView.theme({
   ".cm-content": { padding: "10px 0", caretColor: "var(--brand)" },
   ".cm-cursor": { borderLeft: "2px solid var(--brand)" },
   ".cm-line": { padding: "0 16px 0 8px" },
-  ".cm-gutters": { backgroundColor: "transparent", border: "0", color: "var(--syntax-comment)" },
+  ".cm-gutters": { backgroundColor: "var(--background)", border: "0", color: "var(--syntax-comment)" },
   ".cm-lineNumbers .cm-gutterElement": { minWidth: "38px", padding: "0 6px 0 12px" },
   ".cm-foldGutter .cm-gutterElement": { padding: "0 4px 0 0" },
   ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "var(--muted)" },
