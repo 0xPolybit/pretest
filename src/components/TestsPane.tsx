@@ -200,7 +200,7 @@ export function TestsPane({
               {selected.custom ? (
                 <textarea
                   aria-label={field === "input" ? "Input" : "Expected output"}
-                  className="size-full resize-none bg-transparent px-3 pb-3 outline-none placeholder:text-muted-foreground"
+                  className="block size-full resize-none bg-transparent px-3 pb-3 outline-none placeholder:text-muted-foreground"
                   onChange={(event) => onEdit(selected.id, { [field]: event.target.value })}
                   placeholder={field === "expected" ? "Optional" : undefined}
                   spellCheck={false}
