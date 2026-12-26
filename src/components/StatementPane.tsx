@@ -44,21 +44,16 @@ export function StatementPane({
   onToggleExamples: () => void;
   onRefresh: () => void;
 }) {
-  const scroller = useRef<HTMLElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
   useEffect(() => {
     scroller.current!.scrollTop = 0;
   }, [code]);
 
   return (
-    <section
-      aria-label="Problem statement"
-      className="h-full overflow-y-auto outline-none"
-      onClick={openLink}
-      ref={scroller}
-      tabIndex={-1}
-    >
-      <div className="mx-auto max-w-[46rem] px-7 pt-6 pb-14" style={{ fontSize }}>
-        <header>
+    <section aria-label="Problem statement" className="flex h-full flex-col" onClick={openLink} style={{ fontSize }}>
+      {/* The end padding matches the scroll bar below, so both columns line up. */}
+      <header className="shrink-0 border-b pe-2.5">
+        <div className="mx-auto max-w-[46rem] px-7 pt-6 pb-4">
           <div className="flex items-start gap-4">
             <h1 className="flex-1 select-text font-semibold text-[1.55em] leading-tight tracking-[-0.01em]">
               {statement.title}
@@ -103,23 +98,27 @@ export function StatementPane({
             )}
             {status === "attempted" && <span className="text-warning">Attempted</span>}
           </div>
-        </header>
-        <div
-          className={cn("statement mt-5", !showExamples && "hide-examples")}
-          dangerouslySetInnerHTML={{ __html: statement.html }}
-        />
-        {sheets.length > 0 && (
-          <div className="statement">
-            <h2 className="section-title">Practice sheets</h2>
-            <ul>
-              {sheets.map((sheet) => (
-                <li key={sheet.url}>
-                  <a href={sheet.url}>{sheet.name}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        </div>
+      </header>
+      <div className="min-h-0 flex-1 overflow-y-scroll outline-none" ref={scroller} tabIndex={-1}>
+        <div className="mx-auto max-w-[46rem] px-7 pb-14">
+          <div
+            className={cn("statement mt-5", !showExamples && "hide-examples")}
+            dangerouslySetInnerHTML={{ __html: statement.html }}
+          />
+          {sheets.length > 0 && (
+            <div className="statement">
+              <h2 className="section-title">Practice sheets</h2>
+              <ul>
+                {sheets.map((sheet) => (
+                  <li key={sheet.url}>
+                    <a href={sheet.url}>{sheet.name}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );
