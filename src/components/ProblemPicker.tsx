@@ -43,7 +43,7 @@ export function ProblemPicker({
           aria-invalid={message ? true : undefined}
           aria-label="Problem code or link"
           autoFocus
-          className="h-11 w-full rounded-lg bg-accent ps-3.5 pe-12 text-[15px] outline-none placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring"
+          className="h-11 w-full rounded-lg bg-accent ps-3.5 pe-12 text-[15px] outline-none placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-foreground/20"
           onChange={(event) => {
             setText(event.target.value);
             setInvalid(false);
@@ -55,7 +55,6 @@ export function ProblemPicker({
         <Button
           aria-label="Open problem"
           className="absolute end-1.5 top-1.5"
-          disabled={!code}
           loading={loading !== null}
           size="icon"
           type="submit"

@@ -5,7 +5,7 @@ import { getCurrent, onOpenUrl } from "@tauri-apps/plugin-deep-link";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Group, Panel, Separator, useDefaultLayout } from "react-resizable-panels";
-import { Editor, type EditorHandle } from "@/components/Editor";
+import { Editor, type EditorDocument, type EditorHandle } from "@/components/Editor";
 import { Hint } from "@/components/IconButton";
 import { Logo } from "@/components/Logo";
 import { Preferences } from "@/components/Preferences";
@@ -112,6 +112,7 @@ export function App() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [status, setStatus] = useState<"accepted" | "attempted" | null>(null);
   const [sheets, setSheets] = useState<Sheet[]>([]);
+  const [document, setDocument] = useState<EditorDocument>({ text: "", cursor: 0 });
   const [tests, setTests] = useState<TestCase[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [run, setRun] = useState<RunState>(IDLE);
@@ -146,19 +147,14 @@ export function App() {
   };
 
   const showSource = (saved: string | null, languageId: string) => {
+    if (saved !== null) {
+      setDocument({ text: saved, cursor: 0 });
+      return;
+    }
     const indent = settings.softTabs ? " ".repeat(settings.tabSize) : "\t";
     const template = findLanguage(languageId).template.replaceAll("\t", indent);
-    if (saved !== null) editor.current!.open(saved);
-    else editor.current!.open(template.replace("|", ""), template.indexOf("|"));
-    editor.current!.focus();
+    setDocument({ text: template.replace("|", ""), cursor: template.indexOf("|") });
   };
-  // The editor mounts with the first problem, so its text is applied after that render.
-  const pendingSource = useRef<{ saved: string | null } | null>(null);
-  useLayoutEffect(() => {
-    if (!pendingSource.current || !editor.current) return;
-    showSource(pendingSource.current.saved, language.id);
-    pendingSource.current = null;
-  });
 
   const open = async (code: string) => {
     if (code === problem?.code) {
@@ -177,7 +173,7 @@ export function App() {
       const samples = (statement?.samples ?? []).map((s, i) => ({ ...s, id: `sample-${i}`, custom: false }));
       cancelRun();
       setRun(IDLE);
-      pendingSource.current = { saved };
+      showSource(saved, language.id);
       setTests([...samples, ...custom.map(newTest)]);
       setSelectedId(null);
       setStatus(null);
@@ -221,7 +217,7 @@ export function App() {
       const saved = await loadSource(problem!.code, id);
       cancelRun();
       setRun(IDLE);
-      pendingSource.current = { saved };
+      showSource(saved, id);
       updateSettings({ language: id });
     } catch (error) {
       notifyError("The language was not changed", error);
@@ -344,7 +340,7 @@ export function App() {
   };
 
   const zoom = (step: number | null) => {
-    const inEditor = document.activeElement?.closest(".cm-editor");
+    const inEditor = window.document.activeElement?.closest(".cm-editor");
     const key = inEditor || !problem?.statement ? "editorSize" : "statementSize";
     const size = step === null ? DEFAULT_SETTINGS[key] : settings[key] + step;
     updateSettings({ [key]: Math.min(FONT_SIZES.max, Math.max(FONT_SIZES.min, size)) });
@@ -437,7 +433,7 @@ export function App() {
   }, []);
 
   useLayoutEffect(() => {
-    const classes = document.documentElement.classList;
+    const classes = window.document.documentElement.classList;
     classes.toggle("dark", settings.theme !== "light");
     classes.toggle("black", settings.theme === "black");
   }, [settings.theme]);
@@ -569,6 +565,7 @@ export function App() {
           </div>
         </div>
         <Editor
+          document={document}
           languageId={language.id}
           onChange={() => {
             source.schedule();

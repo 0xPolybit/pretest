@@ -65,10 +65,11 @@ function preferencesFor({ editorSize, tabSize, softTabs, codeFolding }: Preferen
   ];
 }
 
+/** Text to open. A new object replaces the text and the undo history. */
+export type EditorDocument = { text: string; cursor: number };
+
 export type EditorHandle = {
   getSource: () => string;
-  /** Replaces the text and the undo history, for opening another file. */
-  open: (source: string, cursor?: number) => void;
   /** Replaces the text as an edit that can be undone. */
   replace: (source: string) => void;
   focus: () => void;
@@ -78,11 +79,13 @@ export type EditorHandle = {
 
 export function Editor({
   ref,
+  document: opened,
   languageId,
   settings,
   onChange,
 }: {
   ref: Ref<EditorHandle>;
+  document: EditorDocument;
   languageId: string;
   settings: Settings;
   onChange: () => void;
@@ -107,10 +110,16 @@ export function Editor({
   ];
 
   useEffect(() => {
-    const created = new EditorView({ parent: host.current!, extensions: extensions() });
-    view.current = created;
-    return () => created.destroy();
+    view.current = new EditorView({ parent: host.current! });
+    return () => view.current!.destroy();
   }, []);
+
+  useEffect(() => {
+    view.current!.setState(
+      EditorState.create({ doc: opened.text, selection: { anchor: opened.cursor }, extensions: extensions() }),
+    );
+    view.current!.focus();
+  }, [opened]);
 
   useEffect(() => {
     view.current!.dispatch({ effects: language.reconfigure(findLanguage(languageId).syntax()) });
@@ -125,8 +134,6 @@ export function Editor({
 
   useImperativeHandle(ref, () => ({
     getSource: () => view.current!.state.doc.toString(),
-    open: (doc, cursor = 0) =>
-      view.current!.setState(EditorState.create({ doc, selection: { anchor: cursor }, extensions: extensions() })),
     replace: (insert) =>
       view.current!.dispatch({ changes: { from: 0, to: view.current!.state.doc.length, insert } }),
     focus: () => view.current!.focus(),

@@ -248,14 +248,15 @@ function Block({ title, meta, copy, children }: { title: string; meta?: string; 
       <div className="flex h-9 shrink-0 items-center gap-2 ps-3 pe-1 text-muted-foreground text-sm">
         <h3 className="flex-1 truncate">{title}</h3>
         {meta && <span className="truncate tabular-nums">{meta}</span>}
-        <IconButton
-          className="opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
-          disabled={!copy}
-          label={`Copy ${title.toLowerCase()}`}
-          onClick={copy}
-        >
-          <CopyIcon />
-        </IconButton>
+        {copy && (
+          <IconButton
+            className="opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
+            label={`Copy ${title.toLowerCase()}`}
+            onClick={copy}
+          >
+            <CopyIcon />
+          </IconButton>
+        )}
       </div>
       <div className="min-h-0 flex-1 select-text overflow-auto font-mono text-[12.5px] leading-[1.55]">{children}</div>
     </div>
