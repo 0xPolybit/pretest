@@ -372,7 +372,8 @@ export function App() {
   };
 
   const shortcuts: Record<string, () => void> = {
-    n: () => openPicker(),
+    // The home screen already shows the picker.
+    n: () => problem && openPicker(),
     e: () => void open(SCRATCH),
     r: () => void execute(tests),
     enter: () => void execute(tests),
