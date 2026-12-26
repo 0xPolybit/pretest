@@ -476,7 +476,7 @@ export function App() {
         <DotsThreeVerticalIcon weight="bold" />
       </MenuTrigger>
       <MenuPopup align="end" className="min-w-56">
-        <MenuItem onClick={openPicker}>
+        <MenuItem disabled={!problem} onClick={openPicker}>
           Open problem
           <MenuShortcut>Ctrl N</MenuShortcut>
         </MenuItem>
