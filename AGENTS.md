@@ -61,7 +61,7 @@ For work with several steps, state a short plan with a check for each step.
 | Path | What lives there |
 |---|---|
 | `src-tauri/src/judge.rs` | Compile, run, compare, verdicts |
-| `src-tauri/src/process.rs` | One child process with time, output and memory limits |
+| `src-tauri/src/process.rs` | One child process: time and output limits, peak memory |
 | `src-tauri/src/languages.rs` | Compile and run commands per language |
 | `src-tauri/src/net.rs` | Codeforces pages and allowed JSON endpoints |
 | `src-tauri/src/store.rs` | Files on disk: problem cache, code, snapshots, tests |
