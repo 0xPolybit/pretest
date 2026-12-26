@@ -95,7 +95,7 @@ function Card({ handle, onRemove }: { handle: string; onRemove: () => void }) {
   return (
     <>
       <div className="flex items-center gap-3.5 pe-8">
-        {profile && <img alt="" className="size-14 rounded-xl object-cover" src={profile.titlePhoto} />}
+        {profile && <img alt="" className="size-14 rounded-xl bg-muted object-cover" src={profile.titlePhoto} />}
         <div className="min-w-0">
           <DialogTitle className="truncate font-semibold text-lg leading-tight">{handle}</DialogTitle>
           {profile && <p className="mt-1 text-sm first-letter:uppercase">{profile.rank ?? "unrated"}</p>}

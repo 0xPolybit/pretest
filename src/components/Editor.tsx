@@ -100,6 +100,7 @@ export function Editor({
     basicSetup,
     syntaxHighlighting(highlighting),
     search({ top: true }),
+    EditorState.phrases.of({ "match case": "Match case", regexp: "Regex", "by word": "Whole word" }),
     keymap.of([indentWithTab]),
     language.of(findLanguage(latest.current.languageId).syntax()),
     preferences.of(preferencesFor(latest.current.settings)),
