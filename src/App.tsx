@@ -261,11 +261,14 @@ export function App() {
     changeTests(rest);
     setSelectedId((rest[index] ?? rest.at(-1))?.id ?? null);
     const { code } = problem!;
-    toastManager.add({
+    const toast = toastManager.add({
       title: "Pretest deleted",
       actionProps: {
         children: "Undo",
-        onClick: () => latest.current.undoDelete(code, removed),
+        onClick: () => {
+          toastManager.close(toast);
+          latest.current.undoDelete(code, removed);
+        },
       },
     });
   };
