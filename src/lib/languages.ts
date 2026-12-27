@@ -23,7 +23,7 @@ export const LANGUAGES: Language[] = [
   { id: "cpp17", name: "C++17", syntax: cpp, template: CPP },
   { id: "cpp20", name: "C++20", syntax: cpp, template: CPP },
   { id: "c11", name: "C11", syntax: cpp, template: "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n\t|\n\treturn 0;\n}\n" },
-  { id: "java", name: "Java", syntax: java, template: "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n\tpublic static void main(String[] args) throws Exception {\n\t\tScanner sc = new Scanner(System.in);\n\t\t|\n\t}\n}\n" },
+  { id: "java", name: "Java", syntax: java, template: "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n\tpublic static void main(String[] args) throws Exception {\n\t\tScanner sc = new Scanner(System.in);\n\t\t|\n\t\tsc.close();\n\t}\n}\n" },
   { id: "python", name: "Python 3", syntax: python, template: PYTHON },
   { id: "pypy", name: "PyPy 3", syntax: python, template: PYTHON },
   { id: "rust", name: "Rust", syntax: rust, template: "use std::io::{self, Read};\n\nfn main() {\n\tlet mut input = String::new();\n\tio::stdin().read_to_string(&mut input).unwrap();\n\t|\n}\n" },
