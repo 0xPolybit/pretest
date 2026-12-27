@@ -7,7 +7,10 @@ mod store;
 use tauri::{AppHandle, Manager};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
-use tauri_plugin_window_state::StateFlags;
+use tauri_plugin_window_state::{AppHandleExt, StateFlags};
+
+const WINDOW_STATE: StateFlags =
+    StateFlags::SIZE.union(StateFlags::POSITION).union(StateFlags::MAXIMIZED);
 
 /// Errors cross to the webview as text meant for the user.
 type Res<T> = Result<T, String>;
@@ -46,11 +49,15 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         // The webview shows the window once the theme is applied, so visibility is not restored.
-        .plugin(
-            tauri_plugin_window_state::Builder::new()
-                .with_state_flags(StateFlags::SIZE | StateFlags::POSITION | StateFlags::MAXIMIZED)
-                .build(),
-        )
+        .plugin(tauri_plugin_window_state::Builder::new().with_state_flags(WINDOW_STATE).build())
+        .on_window_event(|window, event| {
+            // Persist while the native window still exists, even if the app stays open.
+            if matches!(event, tauri::WindowEvent::CloseRequested { .. }) {
+                if let Err(error) = window.app_handle().save_window_state(WINDOW_STATE) {
+                    log::warn!("Could not save window state: {error}");
+                }
+            }
+        })
         .setup(|app| {
             app.manage(store::Store(app.path().app_data_dir()?));
             app.manage(net::client()?);
