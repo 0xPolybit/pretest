@@ -669,7 +669,7 @@ export function App() {
                   )}
                 </div>
                 {screen === "contests" ? (
-                  <Contests />
+                  <Contests handle={settings.handle} key={settings.handle} />
                 ) : screen === "paths" ? (
                   <CompilerPaths tools={tools} onChange={setTools} onBack={() => setScreen("settings")} />
                 ) : screen !== "problem" && (
