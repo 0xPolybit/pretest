@@ -50,7 +50,7 @@ export function Preferences({ settings, onChange, onPaths }: Props) {
             onValueChange={(theme) => onChange({ theme: theme as Settings["theme"] })}
             value={settings.theme}
           >
-            <SelectTrigger className="w-32 min-w-0" size="sm">
+            <SelectTrigger aria-label="Theme" className="w-32 min-w-0" size="sm">
               <SelectValue />
             </SelectTrigger>
             <SelectPopup>
