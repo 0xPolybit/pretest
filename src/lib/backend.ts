@@ -1,5 +1,6 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { splitCode } from "./code.ts";
+import type { Contest } from "./contests.ts";
 import { type Submission, submissionStats } from "./profile.ts";
 import { read } from "./settings.ts";
 import type { TestInput, TestResult } from "./tests.ts";
@@ -74,6 +75,8 @@ async function codeforces<T>(method: string, params: Record<string, string>): Pr
   if (response.status !== "OK") throw response.comment ?? "Codeforces could not answer that request.";
   return response.result;
 }
+
+export const fetchContests = () => codeforces<Contest[]>("contest.list", { gym: "false" });
 
 type User = {
   handle: string;
