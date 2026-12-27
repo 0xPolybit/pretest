@@ -70,6 +70,7 @@ pub fn run() {
             judge::run,
             judge::stop,
             languages::toolchain,
+            languages::configure_tool,
             net::fetch_json,
             net::fetch_problem,
             store::clear_cache,

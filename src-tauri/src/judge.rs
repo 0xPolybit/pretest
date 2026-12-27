@@ -12,11 +12,11 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-use tauri::{State, ipc::Channel};
+use tauri::{AppHandle, Manager, State, ipc::Channel};
 
 use crate::{
     Res,
-    languages::{self, EXE},
+    languages::{self, EXE, ToolPaths},
     process::{End, Finished, Limits, execute},
     text,
 };
@@ -128,13 +128,13 @@ fn judge(finished: Finished, expected: &str) -> Option<TestResult> {
     })
 }
 
-fn command(words: &[&str], dir: &Path) -> Res<Command> {
+fn command(paths: &ToolPaths, words: &[&str], dir: &Path) -> Res<Command> {
     let exe = dir.join(if cfg!(windows) { "main.exe" } else { "main" });
     let program = if words[0] == EXE {
         exe.clone()
     } else {
-        languages::locate(words[0])
-            .ok_or_else(|| format!("{} is not installed, or not on your PATH.", words[0].replace('|', " or ")))?
+        languages::locate(words[0], paths)
+            .ok_or_else(|| format!("{} was not found. Check Settings > Compiler paths.", words[0].replace('|', " or ")))?
     };
     let mut command = Command::new(program);
     command.current_dir(dir);
@@ -145,8 +145,8 @@ fn command(words: &[&str], dir: &Path) -> Res<Command> {
 }
 
 /// Puts the compiler's folder first on PATH, so its runtime DLLs win over another toolchain's.
-fn prefer_toolchain(command: &mut Command, compiler: &str) -> Res<()> {
-    if let Some(dir) = languages::locate(compiler).as_deref().and_then(Path::parent) {
+fn prefer_toolchain(paths: &ToolPaths, command: &mut Command, compiler: &str) -> Res<()> {
+    if let Some(dir) = languages::locate(compiler, paths).as_deref().and_then(Path::parent) {
         let path = env::var_os("PATH").unwrap_or_default();
         let dirs = std::iter::once(dir.to_owned()).chain(env::split_paths(&path));
         command.env("PATH", env::join_paths(dirs).map_err(text)?);
@@ -155,6 +155,7 @@ fn prefer_toolchain(command: &mut Command, compiler: &str) -> Res<()> {
 }
 
 fn run_tests(
+    paths: &ToolPaths,
     language: &str,
     source: &str,
     tests: &[Test],
@@ -167,7 +168,7 @@ fn run_tests(
     std::fs::write(dir.path().join(language.file), source).map_err(text)?;
 
     if !language.compile.is_empty() {
-        let built = execute(command(language.compile, dir.path())?, "", COMPILE_LIMITS, cancel).map_err(text)?;
+        let built = execute(command(paths, language.compile, dir.path())?, "", COMPILE_LIMITS, cancel).map_err(text)?;
         match built.end {
             End::Cancelled => return Ok(Outcome::Stopped),
             End::Exited(status) if status.success() => {}
@@ -182,9 +183,9 @@ fn run_tests(
     }
 
     for (index, test) in tests.iter().enumerate() {
-        let mut program = command(language.run, dir.path())?;
+        let mut program = command(paths, language.run, dir.path())?;
         if let Some(compiler) = language.compile.first() {
-            prefer_toolchain(&mut program, compiler)?;
+            prefer_toolchain(paths, &mut program, compiler)?;
         }
         send(Event::Started { index });
         let finished = execute(program, &test.input, limits, cancel).map_err(text)?;
@@ -196,7 +197,7 @@ fn run_tests(
 
 #[tauri::command]
 pub async fn run(
-    current: State<'_, CurrentRun>,
+    app: AppHandle,
     language: String,
     source: String,
     tests: Vec<Test>,
@@ -204,11 +205,13 @@ pub async fn run(
     output_limit: usize,
     on_event: Channel<Event<TestResult>>,
 ) -> Res<Outcome> {
+    let paths = app.state::<crate::store::Store>().tool_paths()?;
+    let current = app.state::<CurrentRun>();
     let cancel = Arc::new(AtomicBool::new(false));
     std::mem::replace(&mut *current.0.lock().unwrap(), cancel.clone()).store(true, Relaxed);
     let limits = Limits { time: Duration::from_millis(time_limit_ms), output: output_limit };
     tauri::async_runtime::spawn_blocking(move || {
-        run_tests(&language, &source, &tests, limits, &cancel, |event| {
+        run_tests(&paths, &language, &source, &tests, limits, &cancel, |event| {
             let _ = on_event.send(event);
         })
     })
@@ -234,7 +237,7 @@ mod tests {
         let tests: Vec<_> =
             cases.iter().map(|(i, e)| Test { input: i.to_string(), expected: e.to_string() }).collect();
         let results = RefCell::new(vec![]);
-        let outcome = run_tests(language, source, &tests, limits, &AtomicBool::new(false), |event| {
+        let outcome = run_tests(&ToolPaths::new(), language, source, &tests, limits, &AtomicBool::new(false), |event| {
             if let Event::Finished { result, .. } = event {
                 results.borrow_mut().push(result);
             }
@@ -244,6 +247,19 @@ mod tests {
 
     fn python(source: &str, input: &str, expected: &str, limits: Limits) -> TestResult {
         run_with("python", source, &[(input, expected)], limits).1.remove(0)
+    }
+
+    #[test]
+    fn custom_interpreter_is_used_for_pretests() {
+        let python = languages::locate("py|python3|python", &ToolPaths::new()).unwrap();
+        let paths = ToolPaths::from([("pypy3|pypy".to_owned(), python)]);
+        let tests = [Test { input: String::new(), expected: "42".into() }];
+        let outcome = run_tests(&paths, "pypy", "print(42)", &tests, LIMITS, &AtomicBool::new(false), |event| {
+            if let Event::Finished { result, .. } = event {
+                assert_eq!(result.stdout.trim(), "42");
+            }
+        });
+        assert!(matches!(outcome, Ok(Outcome::Completed)));
     }
 
     #[test]
@@ -299,7 +315,7 @@ mod tests {
             raise.store(true, Relaxed);
         });
         let test = [Test { input: String::new(), expected: String::new() }];
-        let outcome = run_tests("python", "while True: pass", &test, LIMITS, &cancel, |_| {});
+        let outcome = run_tests(&ToolPaths::new(), "python", "while True: pass", &test, LIMITS, &cancel, |_| {});
         assert!(matches!(outcome, Ok(Outcome::Stopped)));
     }
 

@@ -68,6 +68,18 @@ pub fn save_workspace(store: State<Store>, workspace: Workspace) -> Res<()> {
 }
 
 impl Store {
+    pub fn tool_paths(&self) -> Res<languages::ToolPaths> {
+        match read_optional(&self.0.join("tool-paths.json"))? {
+            Some(json) => serde_json::from_str(&json).map_err(text),
+            None => Ok(Default::default()),
+        }
+    }
+
+    pub fn save_tool_paths(&self, paths: &languages::ToolPaths) -> Res<()> {
+        let json = serde_json::to_string(paths).map_err(text)?;
+        write_atomic(&self.0.join("tool-paths.json"), &json).map_err(text)
+    }
+
     fn problem_file(&self, code: &str) -> Res<PathBuf> {
         check_code(code)?;
         Ok(self.0.join("problems").join(format!("{code}.html")))
