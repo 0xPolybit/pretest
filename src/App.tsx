@@ -4,8 +4,9 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { getCurrent, onOpenUrl } from "@tauri-apps/plugin-deep-link";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Group, Panel, Separator, useDefaultLayout } from "react-resizable-panels";
+import { Group, Panel, useDefaultLayout } from "react-resizable-panels";
 import { Editor, type EditorDocument, type EditorHandle } from "@/components/Editor";
+import { Gutter } from "@/components/Gutter";
 import { Hint } from "@/components/IconButton";
 import { Preferences } from "@/components/Preferences";
 import { ProblemPicker } from "@/components/ProblemPicker";
@@ -516,7 +517,7 @@ export function App() {
 
   const workspace = problem && (
     <Group defaultLayout={rows.defaultLayout} onLayoutChanged={rows.onLayoutChanged} orientation="vertical">
-      <Panel className="flex flex-col overflow-hidden rounded-xl bg-background" id="editor" minSize="25%">
+      <Panel className="flex flex-col overflow-hidden rounded-xl bg-background" id="editor" minSize={200}>
         <div className="flex h-11 shrink-0 items-center gap-1.5 px-2">
           <Select items={LANGUAGE_ITEMS} onValueChange={(id) => id && void changeLanguage(id)} value={language.id}>
             <SelectTrigger
@@ -577,8 +578,8 @@ export function App() {
           settings={settings}
         />
       </Panel>
-      <Gutter horizontal />
-      <Panel className="overflow-hidden rounded-xl bg-background" defaultSize="34%" id="tests" minSize="15%">
+      <Gutter horizontal label="Resize editor and pretests" />
+      <Panel className="overflow-hidden rounded-xl bg-background" defaultSize="34%" id="tests" minSize={160}>
         <TestsPane
           onAdd={addTests}
           onCopy={(text) => void copy(text)}
@@ -619,7 +620,7 @@ export function App() {
       <main className="min-h-0 flex-1 px-1.5 pb-1.5">
         {problem ? (
           <Group defaultLayout={columns.defaultLayout} onLayoutChanged={columns.onLayoutChanged}>
-            <Panel className="overflow-hidden rounded-xl bg-background" defaultSize="44%" id="statement" minSize="22%">
+            <Panel className="overflow-hidden rounded-xl bg-background" defaultSize="44%" id="statement" minSize={320}>
               {problem.statement ? (
                 <StatementPane
                   code={problem.code}
@@ -645,8 +646,8 @@ export function App() {
                 </section>
               )}
             </Panel>
-            <Gutter />
-            <Panel id="work" minSize="30%">
+            <Gutter label="Resize statement and editor" />
+            <Panel id="work" minSize={460}>
               {workspace}
             </Panel>
           </Group>
@@ -701,14 +702,5 @@ export function App() {
         </AlertDialogPopup>
       </AlertDialog>
     </div>
-  );
-}
-
-function Gutter({ horizontal = false }: { horizontal?: boolean }) {
-  return (
-    <Separator
-      aria-label={horizontal ? "Resize editor and pretests" : "Resize statement and editor"}
-      className={`rounded-full outline-none transition-colors hover:bg-input focus-visible:bg-ring data-[separator=active]:bg-input ${horizontal ? "mx-auto my-0.5 h-0.5 w-10" : "mx-0.5 my-auto h-10 w-0.5"}`}
-    />
   );
 }
