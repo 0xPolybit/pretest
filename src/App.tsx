@@ -7,7 +7,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { Group, Panel, Separator, useDefaultLayout } from "react-resizable-panels";
 import { Editor, type EditorDocument, type EditorHandle } from "@/components/Editor";
 import { Hint } from "@/components/IconButton";
-import { Logo } from "@/components/Logo";
 import { Preferences } from "@/components/Preferences";
 import { ProblemPicker } from "@/components/ProblemPicker";
 import { ProfileDialog } from "@/components/ProfileDialog";
@@ -188,7 +187,7 @@ export function App() {
     } catch (error) {
       if (mine !== request.current) return;
       setLoadError(String(error));
-      if (problem) setDialog("picker");
+      if (realCode) setDialog("picker");
     } finally {
       if (mine === request.current) setLoading(null);
     }
@@ -372,7 +371,6 @@ export function App() {
   };
 
   const shortcuts: Record<string, () => void> = {
-    // The home screen already shows the picker.
     n: () => problem && openPicker(),
     e: () => void open(SCRATCH),
     r: () => void execute(tests),
@@ -390,7 +388,8 @@ export function App() {
   };
   const openPicker = () => {
     setLoadError(null);
-    setDialog("picker");
+    if (realCode) setDialog("picker");
+    else window.document.querySelector<HTMLInputElement>("#home-problem")?.select();
   };
 
   // Listeners registered once read the current closures from here.
@@ -417,6 +416,7 @@ export function App() {
       const code = urls?.map(parseCode).find((c) => c !== null);
       if (code) void latest.current.open(code);
     };
+    void latest.current.open(SCRATCH);
     void getCurrent().then(openLinks);
     const unlistenLinks = onOpenUrl(openLinks);
     const appWindow = getCurrentWindow();
@@ -619,34 +619,33 @@ export function App() {
         problem={problem && { code: realCode, title: problem.statement?.title ?? "Empty editor" }}
       />
       <main className="min-h-0 flex-1 px-1.5 pb-1.5">
-        {!problem ? (
-          <div className="flex h-full flex-col items-center rounded-xl bg-background px-6 pt-[16vh] pb-6">
-            <Logo className="mb-7 size-12 shrink-0" />
-            <div className="flex min-h-0 w-full max-w-md flex-col">
-              {picker}
-              <Button
-                className="mt-2 justify-start px-3.5 text-muted-foreground"
-                onClick={() => void open(SCRATCH)}
-                variant="ghost"
-              >
-                Start with an empty editor
-              </Button>
-            </div>
-          </div>
-        ) : problem.statement ? (
+        {problem ? (
           <Group defaultLayout={columns.defaultLayout} onLayoutChanged={columns.onLayoutChanged}>
             <Panel className="overflow-hidden rounded-xl bg-background" defaultSize="44%" id="statement" minSize="22%">
-              <StatementPane
-                code={problem.code}
-                fontSize={settings.statementSize}
-                onRefresh={() => void refresh()}
-                onToggleExamples={() => updateSettings({ showExamples: !settings.showExamples })}
-                refreshing={loading === problem.code}
-                sheets={sheets}
-                showExamples={settings.showExamples}
-                statement={problem.statement}
-                status={status}
-              />
+              {problem.statement ? (
+                <StatementPane
+                  code={problem.code}
+                  fontSize={settings.statementSize}
+                  onRefresh={() => void refresh()}
+                  onToggleExamples={() => updateSettings({ showExamples: !settings.showExamples })}
+                  refreshing={loading === problem.code}
+                  sheets={sheets}
+                  showExamples={settings.showExamples}
+                  statement={problem.statement}
+                  status={status}
+                />
+              ) : (
+                <section className="mx-auto flex h-full max-w-[46rem] flex-col px-5 py-6" aria-label="Open a problem">
+                  <h1 className="mb-4 text-xl font-semibold">Open a problem</h1>
+                  <ProblemPicker
+                    error={loadError}
+                    home={{ handle: settings.handle, onProfile: () => setDialog("profile") }}
+                    loading={loading}
+                    onOpen={(code) => void open(code)}
+                    recents={recents}
+                  />
+                </section>
+              )}
             </Panel>
             <Gutter />
             <Panel id="work" minSize="30%">
@@ -654,7 +653,7 @@ export function App() {
             </Panel>
           </Group>
         ) : (
-          workspace
+          <div className="mx-auto max-w-md pt-12">{loadError && picker}</div>
         )}
       </main>
 
