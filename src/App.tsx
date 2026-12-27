@@ -6,6 +6,7 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Group, Panel } from "react-resizable-panels";
 import { CompilerPaths } from "@/components/CompilerPaths";
+import { Contests } from "@/components/Contests";
 import { Editor, type EditorDocument, type EditorHandle } from "@/components/Editor";
 import { Gutter } from "@/components/Gutter";
 import { Hint } from "@/components/IconButton";
@@ -667,7 +668,9 @@ export function App() {
                     </section>
                   )}
                 </div>
-                {screen === "paths" ? (
+                {screen === "contests" ? (
+                  <Contests />
+                ) : screen === "paths" ? (
                   <CompilerPaths tools={tools} onChange={setTools} onBack={() => setScreen("settings")} />
                 ) : screen !== "problem" && (
                   <section className="mx-auto h-full max-w-xl overflow-y-auto px-5 py-5" key={screen}>

@@ -1,8 +1,10 @@
-import { FileTextIcon, GearSixIcon, UserIcon } from "@phosphor-icons/react";
+import { FileTextIcon, GearSixIcon, TrophyIcon, UserIcon } from "@phosphor-icons/react";
+import { cn } from "@/lib/cn";
 import { IconButton } from "./IconButton";
 
 const screens = [
   { id: "problem", label: "Problem statement", Icon: FileTextIcon },
+  { id: "contests", label: "Contests", Icon: TrophyIcon },
   { id: "profile", label: "Profile", Icon: UserIcon },
   { id: "settings", label: "Settings", Icon: GearSixIcon },
 ] as const;
@@ -15,7 +17,7 @@ export function Sidebar({ screen, onSelect }: { screen: Screen; onSelect: (scree
       {screens.map(({ id, label, Icon }) => (
         <IconButton
           aria-current={screen === id ? "page" : undefined}
-          className="first:mb-auto aria-[current=page]:bg-accent aria-[current=page]:text-brand"
+          className={cn("aria-[current=page]:bg-accent aria-[current=page]:text-brand", id === "profile" && "mt-auto")}
           key={id}
           label={label}
           onClick={() => onSelect(id)}
