@@ -81,7 +81,7 @@ function WindowControls() {
     return () => void unlisten.then((stop) => stop());
   }, []);
   const control =
-    "grid h-full w-11 place-items-center text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:bg-accent";
+    "grid h-full w-11 place-items-center text-muted-foreground outline-none transition-colors duration-100 hover:bg-accent hover:text-foreground focus-visible:bg-accent";
   return (
     <div className="ms-1 flex self-stretch">
       <button aria-label="Minimize" className={control} onClick={() => getCurrentWindow().minimize()} type="button">

@@ -22,7 +22,7 @@ export function SubmissionHistory({ history }: { history: Submission[] }) {
   function changePage(next: number) {
     setPage(next);
     const section = list.current!;
-    if (section.getBoundingClientRect().top < section.parentElement!.getBoundingClientRect().top) {
+    if (section.getBoundingClientRect().top < section.closest("[data-scroller]")!.getBoundingClientRect().top) {
       section.scrollIntoView({ block: "start" });
     }
   }
@@ -37,7 +37,7 @@ export function SubmissionHistory({ history }: { history: Submission[] }) {
       <section className="mt-6" aria-label="Submission activity">
         <div className="flex items-baseline justify-between">
           <h2 className="font-semibold text-base">Activity</h2>
-          <span className="text-muted-foreground text-xs">Last {WEEKS} weeks · UTC</span>
+          <span className="text-muted-foreground text-xs">Last {WEEKS} weeks, UTC</span>
         </div>
         <div className="mt-3 grid gap-0.5 text-muted-foreground text-xs" style={columns} aria-hidden>
           {days.map(({ start }, i) => {
@@ -95,7 +95,7 @@ export function SubmissionHistory({ history }: { history: Submission[] }) {
           </div>
         )}
         {!rows.length && <p className="text-muted-foreground text-sm">No submissions yet.</p>}
-        <ol className="divide-y">
+        <ol className="divide-y motion-safe:animate-enter" key={`${selected}-${page}`}>
           {submissionPage(rows, page).map((submission) => <SubmissionRow key={submission.id} submission={submission} />)}
         </ol>
       </section>
@@ -114,7 +114,10 @@ function SubmissionRow({ submission }: { submission: Submission }) {
     <li className="py-2.5">
       <div className="flex items-baseline gap-2">
         <span className="min-w-0 flex-1 truncate font-medium text-sm" title={problem.name}>
-          {problem.contestId && `${problem.contestId}${problem.index} · `}{problem.name}
+          {problem.contestId && (
+            <span className="me-2 font-normal text-muted-foreground tabular-nums">{problem.contestId}{problem.index}</span>
+          )}
+          {problem.name}
         </span>
         <time className="shrink-0 text-muted-foreground text-xs" dateTime={submitted.toISOString()} title={submitted.toUTCString()}>
           {date.format(submitted)}

@@ -11,6 +11,7 @@ import { Editor, type EditorDocument, type EditorHandle } from "@/components/Edi
 import { Gutter } from "@/components/Gutter";
 import { Hint } from "@/components/IconButton";
 import { ImportSubmission } from "@/components/ImportSubmission";
+import { Pane } from "@/components/Pane";
 import { Preferences } from "@/components/Preferences";
 import { ProblemPicker } from "@/components/ProblemPicker";
 import { ProfileScreen } from "@/components/ProfileScreen";
@@ -642,7 +643,7 @@ export function App() {
           {problem ? (
             <Group defaultLayout={columns.defaultLayout} onLayoutChanged={columns.onLayoutChanged}>
               <Panel className="overflow-hidden rounded-xl bg-background" defaultSize="44%" id="statement" minSize={320}>
-                <div hidden={screen !== "problem"} className="h-full">
+                <div className="h-full motion-safe:animate-enter" hidden={screen !== "problem"} key={problem.code}>
                   {problem.statement ? (
                     <StatementPane
                       code={problem.code}
@@ -656,7 +657,7 @@ export function App() {
                       status={status}
                     />
                   ) : (
-                    <section className="mx-auto flex h-full max-w-[46rem] flex-col px-5 py-6" aria-label="Open a problem">
+                    <section className="mx-auto flex h-full max-w-[46.625rem] flex-col py-6 ps-7 pe-9.5" aria-label="Open a problem">
                       <h1 className="mb-4 text-xl font-semibold">Open a problem</h1>
                       <ProblemPicker
                         error={loadError}
@@ -673,14 +674,13 @@ export function App() {
                 ) : screen === "paths" ? (
                   <CompilerPaths tools={tools} onChange={setTools} onBack={() => setScreen("settings")} />
                 ) : screen !== "problem" && (
-                  <section className="mx-auto h-full max-w-xl overflow-y-auto px-5 py-5" key={screen}>
-                    <h1 className="mb-4 text-xl font-semibold">{screen === "settings" ? "Settings" : "Profile"}</h1>
+                  <Pane key={screen} title={screen === "settings" ? "Settings" : "Profile"}>
                     {screen === "settings" ? (
                       <Preferences onChange={updateSettings} onPaths={() => setScreen("paths")} settings={settings} />
                     ) : (
                       <ProfileScreen handle={settings.handle} onHandleChange={(handle) => updateSettings({ handle })} />
                     )}
-                  </section>
+                  </Pane>
                 )}
               </Panel>
               <Gutter label="Resize statement and editor" />

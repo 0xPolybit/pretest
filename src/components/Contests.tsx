@@ -6,6 +6,7 @@ import { type Contest, contestDetails, contestSchedule, registrationPage } from 
 import { read } from "@/lib/settings";
 import { Button } from "@/ui/button";
 import { IconButton } from "./IconButton";
+import { Pane } from "./Pane";
 
 const localTime = new Intl.DateTimeFormat(undefined, {
   weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short",
@@ -112,16 +113,26 @@ export function Contests({ handle }: { handle: string }) {
   }
 
   return (
-    <section className="mx-auto flex h-full max-w-xl flex-col">
-      <header className="flex shrink-0 items-center justify-between border-b px-5 py-4">
-        <h1 className="text-xl font-semibold">Contests</h1>
-        <IconButton label="Refresh contests" loading={refreshing} onClick={() => setRevision(revision + 1)}>
+    <Pane
+      after={
+        <IconButton className="-me-2" label="Refresh contests" loading={refreshing} onClick={() => setRevision(revision + 1)}>
           <ArrowClockwiseIcon />
         </IconButton>
-      </header>
-      <div className="min-h-0 space-y-5 overflow-y-auto px-5 py-5">
+      }
+      title="Contests"
+    >
+      <div className="space-y-5">
         {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
-        {!contests && !error && <p role="status">Loading contests…</p>}
+        {!contests && !error && (
+          <div aria-label="Loading contests" className="space-y-10 pt-2 motion-safe:animate-pulse" role="status">
+            {[44, 36, 52].map((width) => (
+              <div className="space-y-4" key={width}>
+                <div className="h-3 rounded-sm bg-accent" style={{ width: `${width}%` }} />
+                <div className="h-3 w-3/5 rounded-sm bg-accent" />
+              </div>
+            ))}
+          </div>
+        )}
         {contests && !ongoing.length && !upcoming.length && (
           <p className="text-muted-foreground">No ongoing or upcoming contests.</p>
         )}
@@ -131,7 +142,7 @@ export function Contests({ handle }: { handle: string }) {
         {ids && checking && <p className="text-muted-foreground" role="status">Checking registrations for {handle}…</p>}
         {ids && verificationError && <p className="text-muted-foreground" role="status">{verificationError}</p>}
       </div>
-    </section>
+    </Pane>
   );
 }
 
@@ -143,7 +154,7 @@ function Rounds({ title, contests, registered, onRegister }: {
 }) {
   if (!contests.length) return null;
   return (
-    <section>
+    <section className="motion-safe:animate-enter">
       <h2 className="font-semibold text-base">{title}</h2>
       <ul className="divide-y">
         {contests.map(({ id, name, startTimeSeconds, durationSeconds }) => {
@@ -169,7 +180,7 @@ function Rounds({ title, contests, registered, onRegister }: {
                 <span className="text-muted-foreground">{duration}</span>
                 {registered.includes(id) ? (
                   <span className="ms-auto flex items-center gap-1">
-                    <CheckCircleIcon className="size-4 text-brand" /> Registered
+                    <CheckCircleIcon className="size-4 text-brand motion-safe:animate-pop" /> Registered
                   </span>
                 ) : (
                   <Button className="ms-auto" onClick={() => onRegister(id)} size="sm" variant="secondary">

@@ -137,7 +137,7 @@ export function SelectPopup({
         sideOffset={sideOffset}
       >
         <SelectPrimitive.Popup
-          className="origin-(--transform-origin) text-foreground outline-none"
+          className="origin-(--transform-origin) text-foreground outline-none transition-[scale,opacity] duration-120 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:not-data-[side=none]:data-ending-style:scale-97 motion-safe:not-data-[side=none]:data-starting-style:scale-97"
           data-slot="select-popup"
           {...props}
         >

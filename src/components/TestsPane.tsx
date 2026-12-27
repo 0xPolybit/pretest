@@ -43,10 +43,10 @@ export type RunState = {
 function Lamp({ result, active }: { result?: TestResult; active: boolean }) {
   if (active) return <Spinner className="size-4 text-brand" />;
   if (!result) return <CircleIcon className="text-muted-foreground" />;
-  if (result.verdict === "passed") return <CheckCircleIcon className="text-success" weight="fill" />;
-  if (result.verdict === "finished") return <MinusCircleIcon className="text-muted-foreground" weight="fill" />;
-  if (result.verdict === "timeLimit") return <HourglassMediumIcon className="text-warning" weight="fill" />;
-  return <XCircleIcon className="text-destructive" weight="fill" />;
+  if (result.verdict === "passed") return <CheckCircleIcon className="text-success motion-safe:animate-pop" weight="fill" />;
+  if (result.verdict === "finished") return <MinusCircleIcon className="text-muted-foreground motion-safe:animate-pop" weight="fill" />;
+  if (result.verdict === "timeLimit") return <HourglassMediumIcon className="text-warning motion-safe:animate-pop" weight="fill" />;
+  return <XCircleIcon className="text-destructive motion-safe:animate-pop" weight="fill" />;
 }
 
 const TONES = { good: "text-success", bad: "text-destructive", neutral: "text-muted-foreground" };
@@ -86,6 +86,12 @@ export function TestsPane({
     ? { text: "Compilation error", tone: "bad" as const }
     : summarize(tests.map((t) => run.results[t.id]));
 
+  const status = run.running
+    ? run.current === null
+      ? "Compiling"
+      : `Running on pretest ${tests.findIndex((t) => t.id === run.current) + 1}`
+    : summary?.text;
+
   useEffect(() => {
     tabs.current?.querySelector("[aria-selected=true]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [selected?.id]);
@@ -115,7 +121,7 @@ export function TestsPane({
                   aria-label={`Pretest ${i + 1}, ${test.custom ? "custom" : "sample"}${verdict ? `, ${VERDICT_LABEL[verdict]}` : ""}`}
                   aria-selected={test === selected}
                   className={cn(
-                    "flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 font-medium text-muted-foreground text-sm tabular-nums outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset [&_svg]:size-4",
+                    "flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 font-medium text-muted-foreground text-sm tabular-nums outline-none transition-colors duration-100 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset [&_svg]:size-4",
                     test === selected && "bg-accent text-foreground",
                   )}
                   data-id={test.id}
@@ -144,11 +150,7 @@ export function TestsPane({
             run.running || run.stale ? "text-muted-foreground" : summary && TONES[summary.tone],
           )}
         >
-          {run.running
-            ? run.current === null
-              ? "Compiling"
-              : `Running on pretest ${tests.findIndex((t) => t.id === run.current) + 1}`
-            : summary?.text}
+          <span className="block motion-safe:animate-enter" key={status}>{status}</span>
         </p>
         <Menu>
           <MenuTrigger render={<Button aria-label="Pretest actions" size="icon-sm" variant="ghost" />}>
@@ -225,7 +227,7 @@ export function TestsPane({
               title="Output"
             >
               {result && (
-                <div className={cn("transition-opacity", run.stale && "opacity-45")}>
+                <div className={cn("transition-opacity motion-safe:animate-enter", run.stale && "opacity-45")}>
                   {isFailure(result.verdict) && result.verdict !== "wrongAnswer" && (
                     <p className="px-3 pb-2 font-sans text-destructive text-sm">
                       {VERDICT_LABEL[result.verdict]}
@@ -254,12 +256,19 @@ export function TestsPane({
 function Block({ title, meta, copy, children }: { title: string; meta?: string; copy?: () => void; children: ReactNode }) {
   return (
     <Panel className="group flex min-h-0 min-w-0 flex-col rounded-sm bg-muted" id={title} minSize={120}>
-      <div className="flex h-9 shrink-0 items-center gap-2 ps-3 pe-1 text-muted-foreground text-sm">
+      <div className="relative flex h-9 shrink-0 items-center gap-2 px-3 text-muted-foreground text-sm">
         <h3 className="shrink-0">{title}</h3>
-        {meta && <span className="ms-auto truncate tabular-nums">{meta}</span>}
+        {meta && (
+          <span
+            className="ms-auto truncate tabular-nums transition-opacity duration-100 group-focus-within:opacity-0 group-hover:opacity-0"
+            title={meta}
+          >
+            {meta}
+          </span>
+        )}
         {copy && (
           <IconButton
-            className="ms-auto opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
+            className="absolute end-1 opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
             label={`Copy ${title.toLowerCase()}`}
             onClick={copy}
           >

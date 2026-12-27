@@ -49,6 +49,7 @@ Numbers that change use tabular figures. Never set text in all capitals.
   The 8px gaps between them are also the resize handles.
 - Panels have a 12px radius and no border. A block inside a panel with an 8px gap has a 4px radius, so
   the corners stay concentric.
+- Every left-pane screen uses `Pane`, which shares the statement's margins, so titles line up.
 - The window works down to 880 × 560.
 
 ## Components
@@ -57,7 +58,9 @@ Numbers that change use tabular figures. Never set text in all capitals.
 - Icons are Phosphor, regular weight. Filled icons mark a verdict or the Run and Stop state.
 - **Run** is the only button with the raised keycap finish (`.keycap`). Keep it that way.
 - An icon without a label needs a tooltip, with its shortcut if it has one.
-- Motion is short and explains a change. Respect the reduced motion setting.
+- Motion is short and explains a change: `animate-enter` (160ms) for a new screen or result, `animate-pop`
+  (160ms) for a verdict, 100 to 150ms for hover, press, menus and dialogs. Never animate the code or typing.
+  Movement uses `motion-safe`, so the reduced motion setting turns it off.
 
 ## Voice
 

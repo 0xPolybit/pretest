@@ -69,15 +69,15 @@ export function ProblemPicker({
       <p className="px-3.5 pt-2 text-destructive empty:hidden" id="picker-message" role="alert">
         {message}
       </p>
-      <div className="min-h-0 overflow-y-auto">
+      <div className={cn("min-h-0 overflow-y-auto", home && "-mx-2.5 px-2.5")}>
         {home && (
-          <div hidden={!!query}>
+          <div className="-mx-2.5" hidden={!!query}>
             <Unsolved key={home.handle} {...home} onOpen={onOpen} />
           </div>
         )}
         {shown.length > 0 && (
-          <div className="mt-2">
-            {home && <h2 className="pt-3 pb-1 text-sm font-semibold">Recently opened</h2>}
+          <div className={home ? "-mx-2.5 mt-4" : "mt-2"}>
+            {home && <h2 className="px-2.5 pb-1 text-sm font-semibold">Recently opened</h2>}
             <ProblemList items={shown} label="Recent problems" onOpen={onOpen} />
           </div>
         )}
@@ -92,7 +92,7 @@ function Unsolved({ handle, onProfile, onOpen }: {
   onOpen: (code: string) => void;
 }) {
   const [items, setItems] = useState<Recent[]>([]);
-  const [message, setMessage] = useState("Loading submissions…");
+  const [message, setMessage] = useState<string | null>(null);
   useEffect(() => {
     if (!handle) return;
     let live = true;
@@ -108,15 +108,25 @@ function Unsolved({ handle, onProfile, onOpen }: {
 
   return (
     <section className="mt-5">
-      <h2 className="mb-1 text-sm font-semibold">Latest unsolved problems</h2>
+      <h2 className="mb-1 px-2.5 text-sm font-semibold">Latest unsolved problems</h2>
       {!handle ? (
-        <Button className="h-auto whitespace-normal text-start" onClick={onProfile} variant="ghost">
+        <Button className="px-[calc(--spacing(2.5)-1px)]" onClick={onProfile} variant="ghost">
           Add your Codeforces handle
+          <ArrowRightIcon />
         </Button>
       ) : items.length ? (
         <ProblemList items={items} label="Unsolved problems" onOpen={onOpen} />
+      ) : message ? (
+        <p className="px-2.5 py-2 text-muted-foreground" role="status">{message}</p>
       ) : (
-        <p className="py-2 text-muted-foreground" role="status">{message}</p>
+        <div aria-label="Loading submissions" className="motion-safe:animate-pulse" role="status">
+          {[40, 56, 48, 32, 52].map((width) => (
+            <div className="flex h-9 items-center gap-3 px-2.5" key={width}>
+              <span className="h-3 w-10 me-4 rounded-sm bg-accent" />
+              <span className="h-3 rounded-sm bg-accent" style={{ width: `${width}%` }} />
+            </div>
+          ))}
+        </div>
       )}
     </section>
   );
@@ -128,11 +138,11 @@ function ProblemList({ items, label, onOpen }: {
   onOpen: (code: string) => void;
 }) {
   return (
-    <ul aria-label={label}>
+    <ul aria-label={label} className="motion-safe:animate-enter">
       {items.map((recent) => (
         <li key={recent.code}>
           <button
-            className="flex h-9 w-full items-center gap-3 rounded-lg px-3.5 text-start text-sm outline-none hover:bg-accent focus-visible:bg-accent"
+            className="flex h-9 w-full items-center gap-3 rounded-lg px-2.5 text-start text-sm outline-none transition-colors duration-100 hover:bg-accent focus-visible:bg-accent"
             onClick={() => onOpen(recent.code)}
             type="button"
           >
