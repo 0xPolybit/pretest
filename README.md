@@ -15,8 +15,8 @@ Pretest is a rebuild of [CP Ally IDE](https://github.com/0xPolybit/cp-ally-ide) 
 
 ## Features
 
-- **Open any problem** by its code (`1971D`) or its link. Statements keep their maths and images, and are
-  saved for offline use.
+- **Open any problem** by its code (`1971D`) or its link. Statements show the rating and tags, keep
+  their maths and images, and are saved for offline use.
 - **Run the pretests** with one key. Sample tests load by themselves, and you can add, import and export
   your own.
 - **Verdicts you know**, such as "Wrong answer on pretest 2", with time, memory and the first line that
@@ -25,15 +25,23 @@ Pretest is a rebuild of [CP Ally IDE](https://github.com/0xPolybit/cp-ally-ide) 
   limited. Stop ends everything your program started.
 - **15 languages**, with your code kept separately for each problem and language.
 - **Your work is safe.** Code saves as you type, and the last three snapshots can be restored.
-- **Your profile.** Add your handle to see your rating, solved count, streak and whether you have solved the
-  open problem.
+- **Your profile.** Add your handle to see your rating, streak, activity and submissions, and whether you have
+  solved the open problem. Pretest lists your latest unsolved problems and can import your last submission.
+- **Contests.** See ongoing and upcoming rounds in your time zone, and which ones you have registered for.
 - **Dark, Black and Light** themes.
 
 Pretest does not log in to Codeforces. **Submit** copies your code and opens the submit page in your browser.
 
 ## Install
 
-There is no packaged release yet. To build Pretest yourself you need:
+On Windows 10 or 11, download the installer from the
+[latest release](https://github.com/0xPolybit/pretest/releases/latest) and run it. The installer is not signed,
+so Windows may warn you: choose **More info**, then **Run anyway**. Pretest uses the compilers you already have;
+see [Languages](#languages).
+
+### Build it yourself
+
+You need:
 
 - [Node.js](https://nodejs.org) 24
 - [Rust](https://rustup.rs) 1.95 or later
@@ -118,6 +126,12 @@ cargo test --manifest-path src-tauri/Cargo.toml   # back-end tests; needs Python
 The interface is React and TypeScript in `src`. Everything that touches files, processes or the network is
 Rust in `src-tauri`. See [AGENTS.md](AGENTS.md) for the layout and project rules, and [DESIGN.md](DESIGN.md)
 for the design.
+
+### Releasing
+
+1. Set the same version in `package.json` and `src-tauri/Cargo.toml`, and rewrite `CHANGELOG.md` for it.
+2. Push a tag such as `v0.1.0`. GitHub Actions builds the installer and drafts a release.
+3. Try the installer, then publish the draft. Installed copies offer the new version when they next start.
 
 ## License
 
