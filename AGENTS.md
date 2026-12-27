@@ -32,6 +32,12 @@ These rules favour caution over speed. Use judgment for trivial tasks.
 
 Ask: would a senior engineer call this overcomplicated? If so, simplify.
 
+**Comments**
+
+- Explain non-obvious decisions, edge cases, pitfalls, and business rules.
+- Remove stale comments and narration that repeats names or obvious code.
+- Preserve tooling and lint directives, and keep public API docs that add context beyond the signature.
+
 ## 3. Surgical changes
 
 **Touch only what you must. Clean up only your own mess.**
