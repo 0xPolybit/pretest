@@ -3,49 +3,57 @@
   <h1>Pretest</h1>
   <p><b>A focused desktop IDE for Codeforces.</b><br>Read the problem, write the code and run the pretests in one window.</p>
   <p>
-    <a href="https://github.com/0xPolybit/pretest/actions/workflows/ci.yml"><img src="https://github.com/0xPolybit/pretest/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+    <a href="https://github.com/0xPolybit/pretest/releases/latest"><img src="https://img.shields.io/github/v/release/0xPolybit/pretest?color=2468f2" alt="Latest release"></a>
+    <a href="https://github.com/0xPolybit/pretest/actions/workflows/ci.yml"><img src="https://github.com/0xPolybit/pretest/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2468f2" alt="MIT license"></a>
+  </p>
+  <p>
+    <a href="#features">Features</a> ·
+    <a href="#installation">Installation</a> ·
+    <a href="#usage">Usage</a> ·
+    <a href="#architecture">Architecture</a> ·
+    <a href="#contributing">Contributing</a> ·
+    <a href="#license">License</a>
   </p>
 </div>
 
 ![Pretest with a Codeforces problem on the left, a C++ solution on the right and the pretests passing below it](assets/screenshot.png)
 
-Pretest is a rebuild of [CP Ally IDE](https://github.com/0xPolybit/cp-ally-ide) in Rust and
-[Tauri 2](https://tauri.app). It is a personal project and is not affiliated with Codeforces.
+Pretest runs your solution against a problem's sample tests on your own computer, before you submit it. It is
+built with Rust and [Tauri 2](https://tauri.app), and succeeds
+[CP Ally IDE](https://github.com/0xPolybit/cp-ally-ide). It is an independent project, not affiliated with
+Codeforces.
 
 ## Features
 
-- **Open any problem** by its code (`1971D`) or its link. Statements show the rating and tags, keep
-  their maths and images, and are saved for offline use.
-- **Run the pretests** with one key. Sample tests load by themselves, and you can add, import and export
-  your own.
-- **Verdicts you know**, such as "Wrong answer on pretest 2", with time, memory and the first line that
-  differs.
-- **Real limits.** Each test has a time limit and an output limit. Peak memory is measured but not
-  limited. Stop ends everything your program started.
-- **15 languages**, with your code kept separately for each problem and language.
-- **Your work is safe.** Code saves as you type, and the last three snapshots can be restored.
-- **Your profile.** Add your handle to see your rating, streak, activity and submissions, and whether you have
-  solved the open problem. Pretest lists your latest unsolved problems and can import your last submission.
-- **Contests.** See ongoing and upcoming rounds in your time zone, and which ones you have registered for.
-- **Dark, Black and Light** themes.
+| Area | What you get |
+|---|---|
+| **Problems** | Open any problem by code or link, with its limits, rating and tags. Statement text and samples are cached for offline use. |
+| **Pretests** | Run the samples and your own tests with one key. Import and export tests as files. |
+| **Verdicts** | Codeforces wording, such as "Wrong answer on pretest 2", with time, peak memory and the first line that differs. |
+| **Languages** | 15 languages, using the compilers already on your computer. Code is kept separately for each problem and language. |
+| **Autosave** | Code and tests save as you type. The last three snapshots of each solution can be restored. |
+| **Profile** | Add your handle to see your rating, streaks, activity, submissions and latest unsolved problems, and to import your last submission. |
+| **Contests** | Ongoing and upcoming rounds in your time zone, and which ones you have registered for. |
+| **Appearance** | Dark, Black and Light themes, with resizable panels and text. |
 
-Pretest does not log in to Codeforces. **Submit** copies your code and opens the submit page in your browser.
+Pretest never asks for your Codeforces password. **Submit** copies your code and opens the submit page in your
+browser.
 
-## Install
+## Installation
 
-On Windows 10 or 11, download the installer from the
-[latest release](https://github.com/0xPolybit/pretest/releases/latest) and run it. The installer is not signed,
-so Windows may warn you: choose **More info**, then **Run anyway**. Pretest uses the compilers you already have;
-see [Languages](#languages).
+### Windows 10 and 11
 
-### Build it yourself
+1. Download the installer from the [latest release](https://github.com/0xPolybit/pretest/releases/latest) and run it.
+2. The installer is not signed, so Windows may warn you. Choose **More info**, then **Run anyway**.
+3. Install a compiler or interpreter for your language if you don't have one. See [Languages](#languages).
 
-You need:
+There are no Linux or macOS releases. The back end is tested on both, but the app itself has not been tried there.
 
-- [Node.js](https://nodejs.org) 24
-- [Rust](https://rustup.rs) 1.95 or later
-- The [Tauri prerequisites](https://tauri.app/start/prerequisites/) for your system
+### From source
+
+You need [Node.js](https://nodejs.org) 24, [Rust](https://rustup.rs) 1.95 or later, and the
+[Tauri prerequisites](https://tauri.app/start/prerequisites/) for your system.
 
 ```bash
 git clone https://github.com/0xPolybit/pretest.git
@@ -56,28 +64,33 @@ npm run tauri build
 
 The installer is written to `src-tauri/target/release/bundle`.
 
-Pretest is developed and used on Windows. The back end is also tested on Linux and macOS, but the app itself
-has not been tried there.
+## Usage
 
-## Languages
+1. Press <kbd>Ctrl</kbd> <kbd>N</kbd> and enter a problem code such as `1971D`, or paste its link.
+2. Choose a language and write your solution.
+3. Press <kbd>Ctrl</kbd> <kbd>Enter</kbd> to run every pretest.
+4. Choose **Submit** and paste your code on Codeforces.
 
-Pretest looks for compilers and interpreters on your `PATH`. In **Settings > Compiler paths**,
-choose **Browse** to select an executable or **Reset** to use automatic detection again.
-Changes apply to the next run.
+> [!WARNING]
+> Solutions run as normal programs with your own permissions. Time and output limits stop runaway code, but
+> they are not a sandbox. Only run code you trust.
+
+### Languages
+
+Pretest finds these tools on your `PATH`. To use a different one, go to **Settings > Compiler paths**.
 
 | Language | Needs | Language | Needs |
 |---|---|---|---|
 | C++17, C++20 | `g++` | JavaScript | `node` |
 | C11 | `gcc` | Kotlin | `kotlinc`, `java` |
 | Java | `javac`, `java` | C# | `csc` |
-| Python | `py`, `python3` or `python` | PHP | `php` |
-| PyPy | `pypy3` or `pypy` | Ruby | `ruby` |
+| Python 3 | `py`, `python3` or `python` | PHP | `php` |
+| PyPy 3 | `pypy3` or `pypy` | Ruby | `ruby` |
 | Rust | `rustc` | Perl | `perl` |
 | Go | `go` | Scala | `scalac`, `scala` |
 
-## Shortcuts
-
-On macOS, use <kbd>Cmd</kbd> in place of <kbd>Ctrl</kbd>.
+<details>
+<summary><b>Keyboard shortcuts</b></summary>
 
 | Keys | Action |
 |---|---|
@@ -90,7 +103,10 @@ On macOS, use <kbd>Cmd</kbd> in place of <kbd>Ctrl</kbd>.
 | <kbd>Ctrl</kbd> <kbd>+</kbd> / <kbd>-</kbd> / <kbd>0</kbd> | Larger, smaller or default text, in the panel you are using |
 | <kbd>Ctrl</kbd> <kbd>P</kbd> | Settings |
 
-## Importing pretests
+</details>
+
+<details>
+<summary><b>Pretest file formats</b></summary>
 
 Import a `.json` or `.txt` file, or paste from the clipboard. Exports from CP Ally work too.
 
@@ -106,33 +122,67 @@ Expected:
 3
 ```
 
-## Links
+</details>
 
-Installed copies open `pretest://` links, for example `pretest://problem/1971D`.
+Installed copies also open `pretest://` links, such as `pretest://problem/1971D`.
 
-## Safety
+## Architecture
 
-Solutions run as normal programs with your own permissions. The limits stop runaway code, but they are not a
-sandbox, so only run code you trust.
+The interface is a React and TypeScript app in a Tauri webview. Everything that touches files, processes or the
+network is Rust.
 
-## Development
+```mermaid
+flowchart LR
+  UI["Interface<br>React, CodeMirror"] -->|Tauri commands| Rust["Back end<br>Rust"]
+  Rust --> Judge["judge, process<br>compile, run, compare"]
+  Rust --> Store["store<br>problems, code, tests"]
+  Rust --> Net["net<br>web requests"]
+  Judge --> Tools["Your compilers"]
+  Store --> Disk["App data folder"]
+  Net --> Web["Codeforces, GitHub,<br>CP Ally problem sheets"]
+```
+
+| Path | Contents |
+|---|---|
+| `src/components`, `src/ui` | Screens and the shared UI kit |
+| `src/lib` | Parsing, autosave, profile and contest logic, with tests beside it |
+| `src-tauri/src/judge.rs` | Compiles once per run, then compares each test's output |
+| `src-tauri/src/process.rs` | Time and output limits, peak memory, and stopping a program's child processes |
+| `src-tauri/src/languages.rs` | Compile and run commands, and tool detection |
+| `src-tauri/src/net.rs` | Codeforces pages and an allowlist of JSON endpoints |
+| `src-tauri/src/store.rs` | Atomic saves, snapshots and the problem cache |
+
+- **The webview is untrusted.** Rust validates problem codes and language ids before using them in paths, and
+  statement HTML is sanitized before it is shown.
+- **Your code and tests stay on your computer.** Pretest contacts Codeforces for problems, contests and profiles,
+  GitHub for updates, and CP Ally's problem sheet service with the code of the problem you open.
+
+## Contributing
+
+Bug reports and ideas are welcome in [issues](https://github.com/0xPolybit/pretest/issues). For a larger change,
+open an issue before you write it.
+
+1. Fork the repository and create a branch.
+2. Read [AGENTS.md](AGENTS.md) for the project rules, and [DESIGN.md](DESIGN.md) before changing the interface.
+3. Make a focused change, with a test for new logic.
+4. Run the checks below and open a pull request.
 
 ```bash
 npm run tauri dev                                 # run the app
 npm test                                          # front-end tests
+npm run build                                     # type-check and bundle
 cargo test --manifest-path src-tauri/Cargo.toml   # back-end tests; needs Python and rustc
 ```
 
-The interface is React and TypeScript in `src`. Everything that touches files, processes or the network is
-Rust in `src-tauri`. See [AGENTS.md](AGENTS.md) for the layout and project rules, and [DESIGN.md](DESIGN.md)
-for the design.
-
-### Releasing
+<details>
+<summary><b>Releasing</b> (maintainers)</summary>
 
 1. Set the same version in `package.json` and `src-tauri/Cargo.toml`, and rewrite `CHANGELOG.md` for it.
-2. Push a tag such as `v0.1.0`. GitHub Actions builds the installer and drafts a release.
+2. Push a matching tag, such as `v0.1.0`. GitHub Actions builds the installer and drafts a release.
 3. Try the installer, then publish the draft. Installed copies offer the new version when they next start.
+
+</details>
 
 ## License
 
-[MIT](LICENSE)
+Pretest is released under the [MIT License](LICENSE).
