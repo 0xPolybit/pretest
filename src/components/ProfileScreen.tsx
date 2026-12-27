@@ -1,37 +1,17 @@
 import { useEffect, useState } from "react";
 import { fetchProfile, type Profile } from "@/lib/backend";
 import { Button } from "@/ui/button";
-import { Dialog, DialogPanel, DialogPopup, DialogTitle } from "@/ui/dialog";
 import { Input } from "@/ui/input";
 import { Spinner } from "@/ui/spinner";
 
 const CACHE_MS = 10 * 60 * 1000;
 let cache: { handle: string; at: number; profile: Profile } | null = null;
 
-export function ProfileDialog({
-  open,
-  onOpenChange,
-  handle,
-  onHandleChange,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+export function ProfileScreen({ handle, onHandleChange }: {
   handle: string;
   onHandleChange: (handle: string) => void;
 }) {
-  return (
-    <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogPopup className="max-w-sm">
-        <DialogPanel>
-          {handle ? (
-            <Card handle={handle} key={handle} onRemove={() => onHandleChange("")} />
-          ) : (
-            <HandleForm onSave={onHandleChange} />
-          )}
-        </DialogPanel>
-      </DialogPopup>
-    </Dialog>
-  );
+  return handle ? <Card handle={handle} key={handle} /> : <HandleForm onSave={onHandleChange} />;
 }
 
 function HandleForm({ onSave }: { onSave: (handle: string) => void }) {
@@ -51,7 +31,7 @@ function HandleForm({ onSave }: { onSave: (handle: string) => void }) {
         }
       }}
     >
-      <DialogTitle className="font-semibold text-base">Your Codeforces handle</DialogTitle>
+      <h2 className="font-semibold text-base">Your Codeforces handle</h2>
       <p className="mt-2 text-muted-foreground text-sm">
         Shows which problems you have solved. No password needed.
       </p>
@@ -75,7 +55,7 @@ function HandleForm({ onSave }: { onSave: (handle: string) => void }) {
   );
 }
 
-function Card({ handle, onRemove }: { handle: string; onRemove: () => void }) {
+function Card({ handle }: { handle: string }) {
   const fresh = cache?.handle === handle && Date.now() - cache.at < CACHE_MS ? cache.profile : null;
   const [profile, setProfile] = useState(fresh);
   const [error, setError] = useState<string | null>(null);
@@ -94,10 +74,10 @@ function Card({ handle, onRemove }: { handle: string; onRemove: () => void }) {
   const days = (count: number) => `${count} ${count === 1 ? "day" : "days"}`;
   return (
     <>
-      <div className="flex items-center gap-3.5 pe-8">
+      <div className="flex items-center gap-3.5">
         {profile && <img alt="" className="size-14 rounded-xl bg-muted object-cover" src={profile.titlePhoto} />}
         <div className="min-w-0">
-          <DialogTitle className="truncate font-semibold text-lg leading-tight">{handle}</DialogTitle>
+          <h2 className="truncate font-semibold text-lg leading-tight">{handle}</h2>
           {profile && <p className="mt-1 text-sm first-letter:uppercase">{profile.rank ?? "unrated"}</p>}
           {place && <p className="truncate text-muted-foreground text-sm">{place}</p>}
         </div>
@@ -107,7 +87,7 @@ function Card({ handle, onRemove }: { handle: string; onRemove: () => void }) {
           {error}
         </p>
       ) : profile ? (
-        <dl className="mt-5 grid grid-cols-3 gap-x-3 gap-y-4 rounded-lg bg-muted p-4">
+        <dl className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(max(6.5rem,30%),1fr))] gap-x-3 gap-y-4 rounded-lg bg-muted p-4">
           <Stat label="Rating" value={profile.rating ?? "None"} />
           <Stat label="Best rating" value={profile.maxRating ?? "None"} />
           <Stat label="Solved" value={profile.solved.toLocaleString()} />
@@ -120,9 +100,6 @@ function Card({ handle, onRemove }: { handle: string; onRemove: () => void }) {
           <Spinner className="size-5 text-muted-foreground" />
         </div>
       )}
-      <Button className="mt-4" onClick={onRemove} size="sm" variant="secondary">
-        Remove handle
-      </Button>
     </>
   );
 }

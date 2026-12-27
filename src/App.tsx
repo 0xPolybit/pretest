@@ -10,7 +10,8 @@ import { Gutter } from "@/components/Gutter";
 import { Hint } from "@/components/IconButton";
 import { Preferences } from "@/components/Preferences";
 import { ProblemPicker } from "@/components/ProblemPicker";
-import { ProfileDialog } from "@/components/ProfileDialog";
+import { ProfileScreen } from "@/components/ProfileScreen";
+import { type Screen, Sidebar } from "@/components/Sidebar";
 import { StatementPane } from "@/components/StatementPane";
 import { type RunState, TestsPane } from "@/components/TestsPane";
 import { TitleBar } from "@/components/TitleBar";
@@ -101,7 +102,8 @@ export function App() {
   const [run, setRun] = useState<RunState>(IDLE);
   const [tools, setTools] = useState<Tool[]>([]);
   const [snapshots, setSnapshots] = useState<number[]>([]);
-  const [dialog, setDialog] = useState<"picker" | "preferences" | "profile" | "clearCode" | null>(null);
+  const [screen, setScreen] = useState<Screen>("problem");
+  const [dialog, setDialog] = useState<"picker" | "clearCode" | null>(null);
   const editor = useRef<EditorHandle>(null);
   const request = useRef(0);
   const runId = useRef(0);
@@ -140,6 +142,7 @@ export function App() {
   };
 
   const open = async (code: string) => {
+    setScreen("problem");
     if (code === problem?.code) {
       setDialog(null);
       return;
@@ -358,7 +361,7 @@ export function App() {
     e: () => void open(SCRATCH),
     r: () => void execute(tests),
     enter: () => void execute(tests),
-    p: () => setDialog("preferences"),
+    p: () => setScreen("settings"),
     "shift+t": () => problem && addTests(),
     f: () => editor.current?.find(false),
     h: () => editor.current?.find(true),
@@ -370,9 +373,10 @@ export function App() {
     "0": () => zoom(null),
   };
   const openPicker = () => {
+    setScreen("problem");
     setLoadError(null);
     if (realCode) setDialog("picker");
-    else window.document.querySelector<HTMLInputElement>("#home-problem")?.select();
+    else requestAnimationFrame(() => window.document.querySelector<HTMLInputElement>("#home-problem")?.select());
   };
 
   // Listeners registered once read the current closures from here.
@@ -597,48 +601,65 @@ export function App() {
         loading={loading !== null}
         menu={menu}
         onOpenPicker={openPicker}
-        onOpenPreferences={() => setDialog("preferences")}
-        onOpenProfile={() => setDialog("profile")}
+        onOpenCodeforces={() => void openUrl(`https://codeforces.com/profile/${encodeURIComponent(settings.handle)}`)
+          .catch((error) => notifyError("Could not open Codeforces", error))}
+        onRemoveAccount={() => updateSettings({ handle: "" })}
+        onOpenProfile={() => setScreen("profile")}
         problem={problem && { code: realCode, title: problem.statement?.title ?? "Empty editor" }}
       />
-      <main className="min-h-0 flex-1 px-1.5 pb-1.5">
-        {problem ? (
-          <Group defaultLayout={columns.defaultLayout} onLayoutChanged={columns.onLayoutChanged}>
-            <Panel className="overflow-hidden rounded-xl bg-background" defaultSize="44%" id="statement" minSize={320}>
-              {problem.statement ? (
-                <StatementPane
-                  code={problem.code}
-                  fontSize={settings.statementSize}
-                  onRefresh={() => void refresh()}
-                  onToggleExamples={() => updateSettings({ showExamples: !settings.showExamples })}
-                  refreshing={loading === problem.code}
-                  sheets={sheets}
-                  showExamples={settings.showExamples}
-                  statement={problem.statement}
-                  status={status}
-                />
-              ) : (
-                <section className="mx-auto flex h-full max-w-[46rem] flex-col px-5 py-6" aria-label="Open a problem">
-                  <h1 className="mb-4 text-xl font-semibold">Open a problem</h1>
-                  <ProblemPicker
-                    error={loadError}
-                    home={{ handle: settings.handle, onProfile: () => setDialog("profile") }}
-                    loading={loading}
-                    onOpen={(code) => void open(code)}
-                    recents={recents}
-                  />
-                </section>
-              )}
-            </Panel>
-            <Gutter label="Resize statement and editor" />
-            <Panel id="work" minSize={460}>
-              {workspace}
-            </Panel>
-          </Group>
-        ) : (
-          <div className="mx-auto max-w-md pt-12">{loadError && picker}</div>
-        )}
-      </main>
+      <div className="flex min-h-0 flex-1 pe-1.5 pb-1.5">
+        <Sidebar onSelect={setScreen} screen={screen} />
+        <main className="min-w-0 flex-1">
+          {problem ? (
+            <Group defaultLayout={columns.defaultLayout} onLayoutChanged={columns.onLayoutChanged}>
+              <Panel className="overflow-hidden rounded-xl bg-background" defaultSize="44%" id="statement" minSize={320}>
+                <div hidden={screen !== "problem"} className="h-full">
+                  {problem.statement ? (
+                    <StatementPane
+                      code={problem.code}
+                      fontSize={settings.statementSize}
+                      onRefresh={() => void refresh()}
+                      onToggleExamples={() => updateSettings({ showExamples: !settings.showExamples })}
+                      refreshing={loading === problem.code}
+                      sheets={sheets}
+                      showExamples={settings.showExamples}
+                      statement={problem.statement}
+                      status={status}
+                    />
+                  ) : (
+                    <section className="mx-auto flex h-full max-w-[46rem] flex-col px-5 py-6" aria-label="Open a problem">
+                      <h1 className="mb-4 text-xl font-semibold">Open a problem</h1>
+                      <ProblemPicker
+                        error={loadError}
+                        home={{ handle: settings.handle, onProfile: () => setScreen("profile") }}
+                        loading={loading}
+                        onOpen={(code) => void open(code)}
+                        recents={recents}
+                      />
+                    </section>
+                  )}
+                </div>
+                {screen !== "problem" && (
+                  <section className="mx-auto h-full max-w-xl overflow-y-auto px-5 py-5" key={screen}>
+                    <h1 className="mb-4 text-xl font-semibold">{screen === "settings" ? "Settings" : "Profile"}</h1>
+                    {screen === "settings" ? (
+                      <Preferences onChange={updateSettings} settings={settings} />
+                    ) : (
+                      <ProfileScreen handle={settings.handle} onHandleChange={(handle) => updateSettings({ handle })} />
+                    )}
+                  </section>
+                )}
+              </Panel>
+              <Gutter label="Resize statement and editor" />
+              <Panel id="work" minSize={460}>
+                {workspace}
+              </Panel>
+            </Group>
+          ) : (
+            <div className="mx-auto max-w-md pt-12">{loadError && picker}</div>
+          )}
+        </main>
+      </div>
 
       <Dialog onOpenChange={(isOpen) => !isOpen && setDialog(null)} open={dialog === "picker"}>
         <DialogPopup className="max-h-[60vh] max-w-md p-2" showCloseButton={false}>
@@ -646,18 +667,6 @@ export function App() {
           {picker}
         </DialogPopup>
       </Dialog>
-      <Preferences
-        onChange={updateSettings}
-        onOpenChange={(isOpen) => !isOpen && setDialog(null)}
-        open={dialog === "preferences"}
-        settings={settings}
-      />
-      <ProfileDialog
-        handle={settings.handle}
-        onHandleChange={(handle) => updateSettings({ handle })}
-        onOpenChange={(isOpen) => !isOpen && setDialog(null)}
-        open={dialog === "profile"}
-      />
       <AlertDialog onOpenChange={(isOpen) => !isOpen && setDialog(null)} open={dialog === "clearCode"}>
         <AlertDialogPopup className="max-w-sm">
           <AlertDialogHeader>

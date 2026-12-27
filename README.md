@@ -78,7 +78,7 @@ On macOS, use <kbd>Cmd</kbd> in place of <kbd>Ctrl</kbd>.
 | <kbd>Ctrl</kbd> <kbd>F</kbd> / <kbd>Ctrl</kbd> <kbd>H</kbd> | Find / replace |
 | <kbd>Ctrl</kbd> <kbd>G</kbd> | Go to line |
 | <kbd>Ctrl</kbd> <kbd>+</kbd> / <kbd>-</kbd> / <kbd>0</kbd> | Larger, smaller or default text, in the panel you are using |
-| <kbd>Ctrl</kbd> <kbd>P</kbd> | Preferences |
+| <kbd>Ctrl</kbd> <kbd>P</kbd> | Settings |
 
 ## Importing pretests
 

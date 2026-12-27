@@ -1,7 +1,8 @@
-import { CaretDownIcon, CopySimpleIcon, GearSixIcon, MinusIcon, SquareIcon, UserIcon, XIcon } from "@phosphor-icons/react";
+import { CaretDownIcon, CopySimpleIcon, ArrowSquareOutIcon, MinusIcon, SquareIcon, UserIcon, XIcon } from "@phosphor-icons/react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { type ReactNode, useEffect, useState } from "react";
 import { Button } from "@/ui/button";
+import { Menu, MenuItem, MenuPopup, MenuTrigger } from "@/ui/menu";
 import { Spinner } from "@/ui/spinner";
 import { Hint, IconButton } from "./IconButton";
 import { Logo } from "./Logo";
@@ -16,7 +17,8 @@ export function TitleBar({
   menu,
   onOpenPicker,
   onOpenProfile,
-  onOpenPreferences,
+  onRemoveAccount,
+  onOpenCodeforces,
 }: {
   problem: { code: string | null; title: string } | null;
   loading: boolean;
@@ -24,7 +26,8 @@ export function TitleBar({
   menu: ReactNode;
   onOpenPicker: () => void;
   onOpenProfile: () => void;
-  onOpenPreferences: () => void;
+  onOpenCodeforces: () => void;
+  onRemoveAccount: () => void;
 }) {
   return (
     <header className="flex h-11 shrink-0 items-center gap-1 ps-3" data-tauri-drag-region>
@@ -39,20 +42,29 @@ export function TitleBar({
         </Hint>
       )}
       <div className="flex-1 self-stretch" data-tauri-drag-region />
-      <Hint label={handle ? "Codeforces profile" : "Add your Codeforces handle"}>
-        <Button
-          aria-label={handle ? undefined : "Add your Codeforces handle"}
-          onClick={onOpenProfile}
-          size={handle ? "sm" : "icon-sm"}
-          variant="ghost"
-        >
+      {handle ? (
+        <Menu>
+          <MenuTrigger render={<Button size="sm" variant="ghost" />}>
+            <UserIcon />
+            {handle}
+            <CaretDownIcon className="size-3" weight="bold" />
+          </MenuTrigger>
+          <MenuPopup align="end">
+            <MenuItem onClick={onOpenCodeforces}>
+              <ArrowSquareOutIcon />
+              Open in Codeforces
+            </MenuItem>
+            <MenuItem onClick={onRemoveAccount}>
+              <XIcon />
+              Remove account
+            </MenuItem>
+          </MenuPopup>
+        </Menu>
+      ) : (
+        <IconButton label="Add your Codeforces handle" onClick={onOpenProfile}>
           <UserIcon />
-          {handle}
-        </Button>
-      </Hint>
-      <IconButton label="Preferences" onClick={onOpenPreferences} shortcut="Ctrl P">
-        <GearSixIcon />
-      </IconButton>
+        </IconButton>
+      )}
       {menu}
       {DRAWS_CONTROLS ? <WindowControls /> : <div className="w-2" />}
     </header>
