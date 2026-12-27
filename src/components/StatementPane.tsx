@@ -1,6 +1,7 @@
 import {
   ArrowClockwiseIcon,
   ArrowSquareOutIcon,
+  ChartBarIcon,
   CheckCircleIcon,
   ClockIcon,
   FileTextIcon,
@@ -8,7 +9,7 @@ import {
   MemoryIcon,
 } from "@phosphor-icons/react";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { type MouseEvent, useEffect, useRef } from "react";
+import type { MouseEvent } from "react";
 import type { Sheet } from "@/lib/backend";
 import { cn } from "@/lib/cn";
 import { problemUrl } from "@/lib/code";
@@ -44,11 +45,6 @@ export function StatementPane({
   onToggleExamples: () => void;
   onRefresh: () => void;
 }) {
-  const scroller = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    scroller.current!.scrollTop = 0;
-  }, [code]);
-
   return (
     <section aria-label="Problem statement" className="flex h-full flex-col" onClick={openLink} style={{ fontSize }}>
       {/* The end padding matches the scroll bar below, so both columns line up. */}
@@ -84,6 +80,12 @@ export function StatementPane({
               <MemoryIcon />
               {statement.memoryLimit}
             </span>
+            {statement.rating && (
+              <span title="Problem rating">
+                <ChartBarIcon />
+                {statement.rating}
+              </span>
+            )}
             {statement.files && (
               <span title="Input and output files">
                 <FileTextIcon />
@@ -98,9 +100,18 @@ export function StatementPane({
             )}
             {status === "attempted" && <span className="text-warning">Attempted</span>}
           </div>
+          {statement.tags.length > 0 && (
+            <ul aria-label="Tags" className="mt-3 flex flex-wrap gap-1 text-muted-foreground text-xs">
+              {statement.tags.map((tag) => (
+                <li className="rounded-md bg-accent px-1.5 py-0.5" key={tag}>
+                  {tag}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </header>
-      <div className="min-h-0 flex-1 overflow-y-scroll outline-none" ref={scroller} tabIndex={-1}>
+      <div className="min-h-0 flex-1 overflow-y-scroll outline-none" tabIndex={-1}>
         <div className="mx-auto max-w-[46rem] px-7 pb-14">
           <div
             className={cn("statement mt-5", !showExamples && "hide-examples")}
