@@ -42,14 +42,15 @@ export function read<T>(key: string, fallback: T): T {
   }
 }
 
-type Workspace = { language: string; layouts: Record<string, string> };
+type Workspace = { handle: string; language: string; layouts: Record<string, string> };
 
 const initialSettings = { ...DEFAULT_SETTINGS, ...read<Partial<Settings>>("settings", {}) };
-let workspace: Workspace = { language: initialSettings.language, layouts: {} };
+let workspace: Workspace = { handle: initialSettings.handle, language: initialSettings.language, layouts: {} };
 
 export async function restoreWorkspace() {
   const saved = await invoke<Workspace | null>("load_workspace");
-  if (saved) workspace = saved;
+  if (saved) workspace = { ...saved, handle: saved.handle ?? initialSettings.handle };
+  if (saved?.handle == null && workspace.handle) saveWorkspace();
 }
 
 function saveWorkspace() {
@@ -72,10 +73,11 @@ export function usePanelLayout(id: string) {
 }
 
 export function useSettings() {
-  const [settings, setSettings] = useState<Settings>(() => ({ ...initialSettings, language: workspace.language }));
+  const [settings, setSettings] = useState<Settings>(() => ({ ...initialSettings, handle: workspace.handle, language: workspace.language }));
   const update = useCallback((change: Partial<Settings>) => {
-    if (change.language && change.language !== workspace.language) {
-      workspace.language = change.language;
+    if (change.language !== undefined || change.handle !== undefined) {
+      workspace.language = change.language ?? workspace.language;
+      workspace.handle = change.handle ?? workspace.handle;
       saveWorkspace();
     }
     setSettings((previous) => {

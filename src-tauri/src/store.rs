@@ -49,6 +49,8 @@ fn read_optional(path: &Path) -> Res<Option<String>> {
 
 #[derive(Serialize, Deserialize)]
 pub struct Workspace {
+    #[serde(default)]
+    handle: Option<String>,
     language: String,
     layouts: std::collections::BTreeMap<String, String>,
 }
@@ -198,6 +200,12 @@ pub fn clear_cache(store: State<Store>, cache: Cache) -> Res<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn legacy_workspace_keeps_the_existing_webview_handle() {
+        let old: Workspace = serde_json::from_str(r#"{"language":"cpp17","layouts":{}}"#).unwrap();
+        assert_eq!(old.handle, None);
+    }
 
     #[test]
     fn codes_cannot_escape_the_data_directory() {
