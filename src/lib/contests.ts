@@ -23,3 +23,28 @@ export function contestSchedule(contests: Contest[], now: number) {
   const byStart = (a: Contest, b: Contest) => (a.startTimeSeconds ?? Infinity) - (b.startTimeSeconds ?? Infinity);
   return { ongoing: ongoing.sort(byStart), upcoming: upcoming.sort(byStart) };
 }
+
+export function contestDetails(name: string) {
+  const divisions = [...name.matchAll(/\bdiv\.?\s*(\d+)\b/gi)].map((match) => `Div. ${match[1]}`);
+  const title = name.replace(/\s*\(Div\.?\s*\d+(?:\s*[+&]\s*Div\.?\s*\d+)*\)/gi, "").trim();
+  return { title: title || name, divisions };
+}
+
+export function registrationPage(html: string, handle: string, page: number) {
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  const root = template.content;
+  // Only participant rows count. Other parts of the page may link to the same profile.
+  const table = root.querySelector("table.registrants");
+  if (!table) return "unknown";
+  const links = table.querySelectorAll('td a[href^="/profile/"]');
+  for (const link of links) {
+    if (link.getAttribute("href")?.toLowerCase() === `/profile/${handle.toLowerCase()}`) return "registered";
+  }
+  if (!links.length) return table.querySelector("td")?.textContent?.trim() === "No participants" ? "absent" : "unknown";
+  const pagination = root.querySelector(".pagination");
+  if (!pagination) return "absent";
+  const pages = [...pagination.querySelectorAll("[pageindex]")].map((el) => Number(el.getAttribute("pageindex")));
+  if (!pages.includes(page)) return "unknown";
+  return pages.some((index) => index > page) ? "next" : "absent";
+}

@@ -78,6 +78,9 @@ async function codeforces<T>(method: string, params: Record<string, string>): Pr
 
 export const fetchContests = () => codeforces<Contest[]>("contest.list", { gym: "false" });
 
+export const fetchRegistrants = (contest: number, page: number) =>
+  invoke<string>("fetch_registrants", { contest, page });
+
 type User = {
   handle: string;
   rank?: string;

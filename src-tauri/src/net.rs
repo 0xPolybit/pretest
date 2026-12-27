@@ -90,6 +90,19 @@ pub async fn fetch_problem(
 #[tauri::command]
 pub async fn fetch_submission(client: State<'_, Client>, contest: u32, submission: u64) -> Res<String> {
     let url = format!("https://codeforces.com/contest/{contest}/submission/{submission}");
+    public_page(&client, url, "submission").await
+}
+
+#[tauri::command]
+pub async fn fetch_registrants(client: State<'_, Client>, contest: u32, page: u32) -> Res<String> {
+    let mut url = format!("https://codeforces.com/contestRegistrants/{contest}");
+    if page > 1 {
+        url.push_str(&format!("/page/{page}"));
+    }
+    public_page(&client, url, "registration list").await
+}
+
+async fn public_page(client: &Client, url: String, resource: &str) -> Res<String> {
     let response = client.get(url).send().await.map_err(unreachable)?;
     let status = response.status().as_u16();
     let html = body(response).await?;
@@ -97,7 +110,7 @@ pub async fn fetch_submission(client: State<'_, Client>, contest: u32, submissio
         return Err("Codeforces requires a browser check.".into());
     }
     if status != 200 {
-        return Err("Codeforces did not return the submission.".into());
+        return Err(format!("Codeforces did not return the {resource}."));
     }
     Ok(html)
 }

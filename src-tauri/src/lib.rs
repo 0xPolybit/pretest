@@ -74,6 +74,7 @@ pub fn run() {
             net::fetch_json,
             net::fetch_problem,
             net::fetch_submission,
+            net::fetch_registrants,
             store::clear_cache,
             store::list_snapshots,
             store::load_workspace,
