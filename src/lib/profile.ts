@@ -1,4 +1,6 @@
 export type Submission = {
+  id: number;
+  programmingLanguage: string;
   creationTimeSeconds: number;
   verdict?: string;
   contestId?: number;
@@ -22,6 +24,28 @@ export function latestUnsolved(submissions: Submission[]) {
 }
 
 const DAY = 86_400;
+export const WEEKS = 26;
+export const PAGE_SIZE = 10;
+
+export function activityDays(history: Submission[], nowSeconds: number) {
+  const today = Math.floor(nowSeconds / DAY);
+  const mondayOffset = (new Date(today * DAY * 1000).getUTCDay() + 6) % 7;
+  const first = today - mondayOffset - (WEEKS - 1) * 7;
+  const days = Array.from({ length: today - first + 1 }, (_, i) => ({
+    start: (first + i) * DAY,
+    submissions: [] as Submission[],
+  }));
+  for (const submission of history) {
+    const index = Math.floor(submission.creationTimeSeconds / DAY) - first;
+    days[index]?.submissions.push(submission);
+  }
+  return days;
+}
+
+export function submissionPage(history: Submission[], page: number) {
+  const start = (page - 1) * PAGE_SIZE;
+  return history.slice(start, start + PAGE_SIZE);
+}
 
 /** Streaks count consecutive UTC days with an accepted solution. */
 export function submissionStats(submissions: Submission[], nowSeconds: number) {

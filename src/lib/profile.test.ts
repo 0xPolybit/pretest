@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { latestUnsolved, problemStatus, submissionStats, type Submission } from "./profile.ts";
+import { activityDays, latestUnsolved, problemStatus, submissionPage, submissionStats, type Submission } from "./profile.ts";
 
 const on = (day: number, index: string, verdict = "OK"): Submission => ({
+  id: day,
+  programmingLanguage: "Python 3",
   creationTimeSeconds: day * 86_400 + 60,
   verdict,
   problem: { contestId: 4, index, name: index },
@@ -29,4 +31,20 @@ test("finds the best status for a problem", () => {
   assert.equal(problemStatus(submissions, "A"), "accepted");
   assert.equal(problemStatus(submissions, "B"), "attempted");
   assert.equal(problemStatus(submissions, "C"), null);
+});
+
+test("activity starts on Monday, counts all verdicts and stops at today in UTC", () => {
+  const days = activityDays([on(200, "A"), on(200, "B", "WRONG_ANSWER"), on(0, "C"), on(201, "D")], 200 * 86_400 + 600);
+  assert.equal(new Date(days[0].start * 1000).getUTCDay(), 1);
+  assert.equal(Math.ceil(days.length / 7), 26);
+  assert.equal(days.at(-1)?.submissions.length, 2);
+  assert.equal(days.flatMap((day) => day.submissions).length, 2);
+});
+
+test("submission pages preserve order and include a partial last page", () => {
+  const history = Array.from({ length: 21 }, (_, i) => on(21 - i, "A"));
+  assert.equal(submissionPage(history, 1).length, 10);
+  assert.deepEqual(submissionPage(history, 2), history.slice(10, 20));
+  assert.deepEqual(submissionPage(history, 3), [history[20]]);
+  assert.deepEqual(submissionPage([], 1), []);
 });

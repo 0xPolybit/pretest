@@ -76,7 +76,7 @@ type User = {
   organization?: string;
   titlePhoto: string;
 };
-export type Profile = User & ReturnType<typeof submissionStats>;
+export type Profile = User & ReturnType<typeof submissionStats> & { history: Submission[] };
 
 export function fetchSubmissions(handle: string) {
   return codeforces<Submission[]>("user.status", { handle, from: "1", count: "10000" });
@@ -85,7 +85,7 @@ export function fetchSubmissions(handle: string) {
 export async function fetchProfile(handle: string): Promise<Profile> {
   const [user] = await codeforces<User[]>("user.info", { handles: handle });
   const submissions = await fetchSubmissions(handle);
-  return { ...user, ...submissionStats(submissions, Date.now() / 1000) };
+  return { ...user, history: submissions, ...submissionStats(submissions, Date.now() / 1000) };
 }
 
 export async function fetchStatus(handle: string, code: string) {
