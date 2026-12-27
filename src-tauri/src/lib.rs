@@ -74,6 +74,8 @@ pub fn run() {
             net::fetch_problem,
             store::clear_cache,
             store::list_snapshots,
+            store::load_workspace,
+            store::save_workspace,
             store::load_source,
             store::load_tests,
             store::read_snapshot,

@@ -47,6 +47,26 @@ fn read_optional(path: &Path) -> Res<Option<String>> {
     }
 }
 
+#[derive(Serialize, Deserialize)]
+pub struct Workspace {
+    language: String,
+    layouts: std::collections::BTreeMap<String, String>,
+}
+
+#[tauri::command]
+pub fn load_workspace(store: State<Store>) -> Res<Option<Workspace>> {
+    read_optional(&store.0.join("workspace.json"))?
+        .map(|json| serde_json::from_str(&json).map_err(text))
+        .transpose()
+}
+
+#[tauri::command]
+pub fn save_workspace(store: State<Store>, workspace: Workspace) -> Res<()> {
+    languages::find(&workspace.language)?;
+    let json = serde_json::to_string(&workspace).map_err(text)?;
+    write_atomic(&store.0.join("workspace.json"), &json).map_err(text)
+}
+
 impl Store {
     fn problem_file(&self, code: &str) -> Res<PathBuf> {
         check_code(code)?;
