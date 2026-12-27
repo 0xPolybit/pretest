@@ -1,5 +1,4 @@
-//! Runs one child process with a time limit, an output limit and peak-memory tracking,
-//! and takes down everything it started when it ends.
+//! Descendants must be stopped even when the main process exits normally.
 
 use std::{
     io::{self, Read, Write},
@@ -34,7 +33,7 @@ pub struct Finished {
     pub memory_kb: u64,
 }
 
-/// Reads until end of stream or `cap`, where it raises `overflow` and stops.
+/// Read one byte past the limit to distinguish exact fits from overflow.
 fn drain(mut pipe: impl Read + Send + 'static, cap: usize, overflow: Arc<AtomicBool>) -> thread::JoinHandle<Vec<u8>> {
     thread::spawn(move || {
         let mut bytes = Vec::new();
@@ -106,12 +105,11 @@ mod os {
         command.creation_flags(CREATE_NO_WINDOW);
     }
 
-    /// A job object: it covers every descendant and dies with its handle.
+    /// Closing the job handle kills processes assigned to it.
     pub struct Group(OwnedHandle);
 
     impl Group {
-        // shortcut: a child spawned in the microseconds before assignment escapes the job,
-        // start suspended if a toolchain ever does that.
+        // A descendant spawned before job assignment can escape the job.
         pub fn new(child: &Child) -> io::Result<Self> {
             unsafe {
                 let handle = CreateJobObjectW(ptr::null(), ptr::null());
@@ -120,7 +118,7 @@ mod os {
                 }
                 let group = Self(OwnedHandle::from_raw_handle(handle));
                 let mut info: JOBOBJECT_EXTENDED_LIMIT_INFORMATION = mem::zeroed();
-                // Dying quietly on a crash skips the Windows error dialog, which would stall the run.
+                // A Windows crash dialog would stall the run.
                 info.BasicLimitInformation.LimitFlags =
                     JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE | JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION;
                 let size = mem::size_of_val(&info) as u32;

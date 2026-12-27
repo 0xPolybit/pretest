@@ -1,4 +1,3 @@
-/** A P whose bowl holds a play triangle: run it here before you submit it there. */
 export function Logo({ className }: { className?: string }) {
   return (
     <svg aria-hidden="true" className={className} viewBox="64 64 896 896">

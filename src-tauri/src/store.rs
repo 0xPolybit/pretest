@@ -1,5 +1,3 @@
-//! Files on disk: cached problem pages, source code with snapshots, and custom tests.
-
 use std::{
     fs, io,
     path::{Path, PathBuf},

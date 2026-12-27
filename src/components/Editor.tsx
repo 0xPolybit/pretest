@@ -65,7 +65,7 @@ function preferencesFor({ editorSize, tabSize, softTabs, codeFolding }: Preferen
   ];
 }
 
-/** Text to open. A new object replaces the text and the undo history. */
+/** A new document object resets the undo history, even if the text is unchanged. */
 export type EditorDocument = { text: string; cursor: number };
 
 export type EditorHandle = {

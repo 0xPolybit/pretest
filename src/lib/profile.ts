@@ -1,5 +1,3 @@
-/** Statistics from a user's Codeforces submissions. */
-
 export type Submission = {
   creationTimeSeconds: number;
   verdict?: string;
@@ -38,7 +36,7 @@ export function submissionStats(submissions: Submission[], nowSeconds: number) {
     longestStreak = Math.max(longestStreak, length);
   }
   const today = Math.floor(nowSeconds / DAY);
-  // Today still counts as open until it ends.
+  // A streak ending yesterday is still active until today ends in UTC.
   const last = days.has(today) ? today : today - 1;
   let currentStreak = 0;
   while (days.has(last - currentStreak)) currentStreak++;

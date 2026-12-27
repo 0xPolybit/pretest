@@ -1,5 +1,3 @@
-/** Typed calls into the Rust side. */
-
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { splitCode } from "./code.ts";
 import { problemStatus, type Submission, submissionStats } from "./profile.ts";

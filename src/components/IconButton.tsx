@@ -3,7 +3,7 @@ import { Button, type ButtonProps } from "@/ui/button";
 import { Kbd } from "@/ui/kbd";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "@/ui/tooltip";
 
-/** An icon-only button. The label is its accessible name and its tooltip. */
+/** The label doubles as the accessible name and tooltip. */
 export function IconButton({ label, shortcut, ...props }: ButtonProps & { label: string; shortcut?: string }) {
   return (
     <Hint label={label} shortcut={shortcut}>

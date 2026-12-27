@@ -138,7 +138,6 @@
   }
 }
 
-/* The Run key: a lit keycap that contrasts with the surface it sits on. */
 .keycap {
   border: 1px solid transparent;
   background:
@@ -277,7 +276,6 @@
   filter: invert(1);
 }
 
-/* CodeMirror */
 .cm-editor {
   height: 100%;
   outline: none !important;

@@ -69,7 +69,7 @@ const AUTOSAVE_MS = 800;
 const IDLE: RunState = { running: false, current: null, results: {}, compileError: null, stale: false };
 const LANGUAGE_ITEMS = LANGUAGES.map((l) => ({ value: l.id, label: l.name }));
 
-/** What is open. `statement` is null for the empty editor. */
+/** A null statement identifies the scratch editor. */
 type Problem = { code: string; statement: Statement | null };
 
 const notifyError = (title: string, error: unknown) =>
@@ -82,7 +82,7 @@ const newTest = (test?: TestInput): TestCase => ({
   expected: test?.expected ?? "",
 });
 
-/** Writes `write`'s latest value shortly after the last call, or at once on `flush`. */
+/** Flush pending edits before switching documents or closing the window. */
 function useAutosave(write: () => Promise<void>) {
   const timer = useRef<number>(undefined);
   const latest = useRef(write);
@@ -132,7 +132,7 @@ export function App() {
   const source = useAutosave(() => saveSource(problem!.code, language.id, editor.current!.getSource()));
   const testFile = useAutosave(() => saveTests(problem!.code, tests.filter((t) => t.custom)));
 
-  /** Saves everything and keeps a snapshot, so the editor's contents can be replaced. */
+  // Finish saving before replacing the editor contents. Scratch documents have no snapshots.
   const leaveEditor = async () => {
     if (!problem) return;
     await Promise.all([source.flush(), testFile.flush()]);
@@ -181,7 +181,7 @@ export function App() {
       setDialog(null);
       if (statement) {
         addRecent({ code, title: statement.title });
-        // Extra: the problem is usable without it, offline included.
+        // Sheet lookup must not block opening a cached problem offline.
         fetchSheets(code).then((found) => mine === request.current && setSheets(found), console.warn);
       }
     } catch (error) {
@@ -246,7 +246,6 @@ export function App() {
 
   const editTest = (id: string, change: Partial<TestInput>) => {
     changeTests(tests.map((t) => (t.id === id ? { ...t, ...change } : t)));
-    // Its old verdict no longer applies.
     setRun((r) => {
       const { [id]: _, ...results } = r.results;
       return { ...r, results };
@@ -455,7 +454,6 @@ export function App() {
     setStatus(null);
     if (!realCode || !settings.handle) return;
     let live = true;
-    // Extra: shown when Codeforces answers.
     fetchStatus(settings.handle, realCode).then((found) => live && setStatus(found), console.warn);
     return () => {
       live = false;
@@ -706,7 +704,6 @@ export function App() {
   );
 }
 
-/** The gap between panes, which is also the handle that resizes them. */
 function Gutter({ horizontal = false }: { horizontal?: boolean }) {
   return (
     <Separator

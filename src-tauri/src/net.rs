@@ -1,5 +1,3 @@
-//! Codeforces pages and the few JSON endpoints the app talks to.
-
 use std::time::Duration;
 
 use reqwest::{Client, Response};
@@ -9,7 +7,7 @@ use crate::{Res, store::Store, text};
 
 const MAX_BODY: usize = 10 * 1024 * 1024;
 
-/// The webview may only ask for JSON from these.
+/// Restrict the untrusted webview to these JSON endpoint prefixes.
 const JSON_ENDPOINTS: &[&str] = &[
     "https://codeforces.com/api/",
     "https://cp-ally-ide.vercel.app/api/problem-sheets?",

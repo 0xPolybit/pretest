@@ -7,7 +7,6 @@ import { parseCode } from "@/lib/code";
 import type { Recent } from "@/lib/settings";
 import { Button } from "@/ui/button";
 
-/** The code field with recent problems under it. Used on the home screen and in the open dialog. */
 export function ProblemPicker({
   recents,
   loading,

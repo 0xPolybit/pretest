@@ -1,4 +1,4 @@
-//! Compiles a solution once, runs it against each test and compares the output.
+//! Compile once per run and reuse the executable across all pretests.
 
 use std::{
     env,
@@ -74,7 +74,7 @@ pub enum Outcome {
     Stopped,
 }
 
-/// Lines without trailing whitespace, and without trailing blank lines.
+/// The judge ignores trailing whitespace and blank lines at the end of the output.
 fn lines(output: &str) -> Vec<&str> {
     let mut lines: Vec<_> = output.lines().map(str::trim_end).collect();
     while lines.last().is_some_and(|l| l.is_empty()) {

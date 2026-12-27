@@ -1,5 +1,3 @@
-/** Test cases, verdicts and the plain-text formats they are shared in. */
-
 export type TestInput = { input: string; expected: string };
 export type TestCase = TestInput & { id: string; custom: boolean };
 
@@ -26,7 +24,7 @@ export const VERDICT_LABEL: Record<Verdict, string> = {
 
 export const isFailure = (verdict: Verdict) => verdict !== "passed" && verdict !== "finished";
 
-/** The run in one line, worded the way Codeforces words it. */
+/** Use Codeforces verdict wording and one-based pretest numbers. */
 export function summarize(results: (TestResult | undefined)[]): { text: string; tone: "good" | "bad" | "neutral" } | null {
   const failed = results.findIndex((r) => r && isFailure(r.verdict));
   if (failed >= 0) return { text: `${VERDICT_LABEL[results[failed]!.verdict]} on pretest ${failed + 1}`, tone: "bad" };

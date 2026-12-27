@@ -15,7 +15,7 @@ import { problemUrl } from "@/lib/code";
 import type { Statement } from "@/lib/statement";
 import { IconButton } from "./IconButton";
 
-/** Links open in the real browser; the webview never navigates. */
+/** Open links externally to keep the webview on the app. */
 function openLink(event: MouseEvent) {
   const link = (event.target as Element).closest("a");
   if (!link) return;

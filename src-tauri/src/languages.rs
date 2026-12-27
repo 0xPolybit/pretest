@@ -1,4 +1,4 @@
-//! How each language is compiled and run. Ids match `src/lib/languages.ts`.
+//! Language IDs must match `src/lib/languages.ts`.
 
 use std::path::PathBuf;
 
