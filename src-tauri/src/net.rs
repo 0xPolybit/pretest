@@ -88,6 +88,21 @@ pub async fn fetch_problem(
 }
 
 #[tauri::command]
+pub async fn fetch_submission(client: State<'_, Client>, contest: u32, submission: u64) -> Res<String> {
+    let url = format!("https://codeforces.com/contest/{contest}/submission/{submission}");
+    let response = client.get(url).send().await.map_err(unreachable)?;
+    let status = response.status().as_u16();
+    let html = body(response).await?;
+    if is_browser_check(status, &html) {
+        return Err("Codeforces requires a browser check.".into());
+    }
+    if status != 200 {
+        return Err("Codeforces did not return the submission.".into());
+    }
+    Ok(html)
+}
+
+#[tauri::command]
 pub async fn fetch_json(client: State<'_, Client>, url: String) -> Res<serde_json::Value> {
     if !JSON_ENDPOINTS.iter().any(|allowed| url.starts_with(allowed)) {
         return Err("That address is not allowed.".into());

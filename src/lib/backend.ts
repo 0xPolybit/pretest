@@ -1,6 +1,6 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { splitCode } from "./code.ts";
-import { problemStatus, type Submission, submissionStats } from "./profile.ts";
+import { type Submission, submissionStats } from "./profile.ts";
 import { read } from "./settings.ts";
 import type { TestInput, TestResult } from "./tests.ts";
 
@@ -97,10 +97,17 @@ export async function fetchProfile(handle: string): Promise<Profile> {
   return { ...user, history: submissions, ...submissionStats(submissions, Date.now() / 1000) };
 }
 
-export async function fetchStatus(handle: string, code: string) {
+export async function fetchProblemSubmissions(handle: string, code: string) {
   const { contest, index } = splitCode(code);
   const submissions = await codeforces<Submission[]>("contest.status", { contestId: contest, handle });
-  return problemStatus(submissions, index);
+  return submissions.filter((s) => s.problem.index === index && s.problem.contestId === Number(contest));
+}
+
+export async function fetchSubmissionSource(contest: number, submission: number) {
+  const html = await invoke<string>("fetch_submission", { contest, submission });
+  const source = new DOMParser().parseFromString(html, "text/html").querySelector("pre#program-source-text")?.textContent;
+  if (!source?.trim()) throw new Error("Codeforces did not show the source code.");
+  return source;
 }
 
 export type Sheet = { name: string; url: string };

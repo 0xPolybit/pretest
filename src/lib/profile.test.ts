@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { activityDays, latestUnsolved, problemStatus, submissionPage, submissionStats, type Submission } from "./profile.ts";
+import { activityDays, latestMatchingSubmission, latestUnsolved, problemStatus, submissionPage, submissionStats, type Submission } from "./profile.ts";
 
 const on = (day: number, index: string, verdict = "OK"): Submission => ({
   id: day,
@@ -47,4 +47,14 @@ test("submission pages preserve order and include a partial last page", () => {
   assert.deepEqual(submissionPage(history, 2), history.slice(10, 20));
   assert.deepEqual(submissionPage(history, 3), [history[20]]);
   assert.deepEqual(submissionPage([], 1), []);
+});
+
+test("matches the newest submission in the editor language without confusing related names", () => {
+  const rows = ["JavaScript V8", "Java 21", "C# 10", "C++20 (GCC 13-64)", "GNU C11", "Python 2", "PyPy 3-64", "Python 3"]
+    .map((programmingLanguage, i) => ({ ...on(10 - i, "A"), programmingLanguage }));
+  for (const [index, id] of ["javascript", "java", "csharp", "cpp20", "c11"].entries()) {
+    assert.equal(latestMatchingSubmission(rows, id), rows[index]);
+  }
+  assert.equal(latestMatchingSubmission(rows, "python"), rows[6]);
+  assert.equal(latestMatchingSubmission(rows, "rust"), undefined);
 });

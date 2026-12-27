@@ -73,6 +73,7 @@ pub fn run() {
             languages::configure_tool,
             net::fetch_json,
             net::fetch_problem,
+            net::fetch_submission,
             store::clear_cache,
             store::list_snapshots,
             store::load_workspace,

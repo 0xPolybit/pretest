@@ -72,3 +72,26 @@ export function problemStatus(submissions: Submission[], index: string): "accept
   if (mine.some((s) => s.verdict === "OK")) return "accepted";
   return mine.length > 0 ? "attempted" : null;
 }
+
+// Codeforces includes compiler versions and target architectures in language names.
+const languagePatterns: Record<string, RegExp> = {
+  cpp17: /^(?:GNU |MS |Clang )?C\+\+/i,
+  cpp20: /^(?:GNU |MS |Clang )?C\+\+/i,
+  c11: /^(?:GNU |MS |Clang )?C(?!\+|#)(?:\d+)?\b/i,
+  java: /^Java(?:\s|\d|$)/i,
+  python: /^(?:Python|PyPy)\s*3/i,
+  pypy: /^(?:Python|PyPy)\s*3/i,
+  rust: /^Rust\b/i,
+  go: /^Go(?:lang)?\b/i,
+  javascript: /^(?:JavaScript|Node\.?js)\b/i,
+  kotlin: /^Kotlin\b/i,
+  csharp: /^(?:(?:Mono|MS) )?C#/i,
+  php: /^PHP\b/i,
+  ruby: /^Ruby\b/i,
+  perl: /^Perl\b/i,
+  scala: /^Scala\b/i,
+};
+
+export function latestMatchingSubmission(submissions: Submission[], language: string) {
+  return submissions.find((s) => languagePatterns[language]?.test(s.programmingLanguage));
+}

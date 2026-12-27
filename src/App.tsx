@@ -9,6 +9,7 @@ import { CompilerPaths } from "@/components/CompilerPaths";
 import { Editor, type EditorDocument, type EditorHandle } from "@/components/Editor";
 import { Gutter } from "@/components/Gutter";
 import { Hint } from "@/components/IconButton";
+import { ImportSubmission } from "@/components/ImportSubmission";
 import { Preferences } from "@/components/Preferences";
 import { ProblemPicker } from "@/components/ProblemPicker";
 import { ProfileScreen } from "@/components/ProfileScreen";
@@ -21,7 +22,7 @@ import {
   exportFile,
   fetchProblem,
   fetchSheets,
-  fetchStatus,
+  fetchProblemSubmissions,
   findUpdate,
   listSnapshots,
   loadSource,
@@ -39,8 +40,9 @@ import {
   toolchain,
 } from "@/lib/backend";
 import { createAutosave } from "@/lib/autosave";
-import { parseCode } from "@/lib/code";
+import { parseCode, splitCode } from "@/lib/code";
 import { findLanguage, LANGUAGES } from "@/lib/languages";
+import { latestMatchingSubmission, problemStatus, type Submission } from "@/lib/profile";
 import { DEFAULT_SETTINGS, FONT_SIZES, usePanelLayout, useRecents, useSettings } from "@/lib/settings";
 import { parseStatement, type Statement } from "@/lib/statement";
 import { formatReport, isFailure, parseTests, type TestCase, type TestInput } from "@/lib/tests";
@@ -95,7 +97,7 @@ export function App() {
   const [problem, setProblem] = useState<Problem | null>(null);
   const [loading, setLoading] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [status, setStatus] = useState<"accepted" | "attempted" | null>(null);
+  const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [sheets, setSheets] = useState<Sheet[]>([]);
   const [document, setDocument] = useState<EditorDocument>({ text: "", cursor: 0 });
   const [tests, setTests] = useState<TestCase[]>([]);
@@ -104,7 +106,7 @@ export function App() {
   const [tools, setTools] = useState<Tool[]>([]);
   const [snapshots, setSnapshots] = useState<number[]>([]);
   const [screen, setScreen] = useState<Screen | "paths">("problem");
-  const [dialog, setDialog] = useState<"picker" | "clearCode" | null>(null);
+  const [dialog, setDialog] = useState<"picker" | "import" | "clearCode" | null>(null);
   const editor = useRef<EditorHandle>(null);
   const request = useRef(0);
   const runId = useRef(0);
@@ -116,6 +118,9 @@ export function App() {
   const missingTools = (id: string) => tools.filter((t) => !t.available && t.languages.includes(id)).map((t) => t.name);
   const missing = missingTools(language.id);
   const realCode = problem && problem.code !== SCRATCH ? problem.code : null;
+
+  const status = realCode === null ? null : problemStatus(submissions, splitCode(realCode).index);
+  const match = latestMatchingSubmission(submissions, language.id);
 
   const [source] = useState(autosave);
   const [testFile] = useState(autosave);
@@ -164,7 +169,7 @@ export function App() {
       showSource(saved, language.id);
       setTests([...samples, ...custom.map(newTest)]);
       setSelectedId(null);
-      setStatus(null);
+      setSubmissions([]);
       setSheets([]);
       setProblem({ code, statement });
       setDialog(null);
@@ -442,10 +447,10 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    setStatus(null);
+    setSubmissions([]);
     if (!realCode || !settings.handle) return;
     let live = true;
-    fetchStatus(settings.handle, realCode).then((found) => live && setStatus(found), console.warn);
+    fetchProblemSubmissions(settings.handle, realCode).then((found) => live && setSubmissions(found), console.warn);
     return () => {
       live = false;
     };
@@ -542,6 +547,18 @@ export function App() {
             </Hint>
           )}
           <div className="ms-auto flex gap-1.5">
+            {realCode && match?.problem.contestId && (
+              <Hint label={`Import the latest ${match.programmingLanguage} submission by ${settings.handle}`}>
+                <Button
+                  disabled={!!loading || run.running}
+                  onClick={() => setDialog("import")}
+                  size="sm"
+                  variant="ghost"
+                >
+                  Import
+                </Button>
+              </Hint>
+            )}
             {realCode && (
               <Hint label="Copies your code and opens the submit page">
                 <Button onClick={() => void submit()} size="sm" variant="ghost">
@@ -674,6 +691,26 @@ export function App() {
         </main>
       </div>
 
+      {dialog === "import" && realCode && match && (
+        <ImportSubmission
+          code={realCode}
+          handle={settings.handle}
+          onClose={() => setDialog(null)}
+          onImport={async (text) => {
+            const current = request.current;
+            try {
+              await leaveEditor();
+              if (current !== request.current) return;
+              editor.current!.replace(text);
+              await source.flush();
+              setDialog(null);
+            } catch (error) {
+              notifyError("Could not save the import", error);
+            }
+          }}
+          submission={match}
+        />
+      )}
       <Dialog onOpenChange={(isOpen) => !isOpen && setDialog(null)} open={dialog === "picker"}>
         <DialogPopup className="max-h-[60vh] max-w-md p-2" showCloseButton={false}>
           <DialogTitle className="sr-only">Open a problem</DialogTitle>
