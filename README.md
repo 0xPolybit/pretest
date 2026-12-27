@@ -3,7 +3,7 @@
   <h1>Pretest</h1>
   <p><b>A focused desktop IDE for Codeforces.</b><br>Read the problem, write the code and run the pretests in one window.</p>
   <p>
-    <a href="https://github.com/0xPolybit/pretest/releases/latest"><img src="https://img.shields.io/github/v/release/0xPolybit/pretest?color=2468f2" alt="Latest release"></a>
+    <a href="https://github.com/0xPolybit/pretest/releases/latest"><img src="assets/release-badge.svg" alt="Latest release"></a>
     <a href="https://github.com/0xPolybit/pretest/actions/workflows/ci.yml"><img src="https://github.com/0xPolybit/pretest/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2468f2" alt="MIT license"></a>
   </p>
