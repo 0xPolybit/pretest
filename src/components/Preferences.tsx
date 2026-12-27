@@ -1,3 +1,5 @@
+import { CaretRightIcon } from "@phosphor-icons/react";
+import { Button } from "@/ui/button";
 import { cloneElement, type ReactElement, useId } from "react";
 import { FONT_SIZES, type Settings } from "@/lib/settings";
 import { NumberField, NumberFieldDecrement, NumberFieldGroup, NumberFieldIncrement, NumberFieldInput } from "@/ui/number-field";
@@ -10,10 +12,10 @@ const THEMES = [
   { value: "light", label: "Light" },
 ];
 
-type Props = { settings: Settings; onChange: (change: Partial<Settings>) => void };
+type Props = { onPaths: () => void; settings: Settings; onChange: (change: Partial<Settings>) => void };
 type Key<T> = { [K in keyof Settings]: Settings[K] extends T ? K : never }[keyof Settings];
 
-export function Preferences({ settings, onChange }: Props) {
+export function Preferences({ settings, onChange, onPaths }: Props) {
   const number = (key: Key<number>, label: string, min: number, max: number, unit?: string) => (
     <Row label={label}>
       <NumberField
@@ -69,6 +71,10 @@ export function Preferences({ settings, onChange }: Props) {
         {toggle("codeFolding", "Code folding")}
       </Group>
       <Group title="Running code">
+        <Button className="-mx-2 h-9 w-[calc(100%+1rem)] justify-between px-2 font-normal" onClick={onPaths} variant="ghost">
+          Compiler paths
+          <CaretRightIcon />
+        </Button>
         {number("minTimeLimit", "Shortest time limit", 1, 600, "second")}
         {number("outputLimitMb", "Output limit", 1, 64, "megabyte")}
       </Group>

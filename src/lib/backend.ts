@@ -41,8 +41,17 @@ export const clearCache = (cache: "problems" | "code") => invoke<void>("clear_ca
 export const exportFile = (name: string, content: string) => invoke<boolean>("export_file", { name, content });
 export const openLogs = () => invoke<void>("open_logs");
 
-export type Tool = { name: string; path: string | null };
-export const toolchain = (language: string) => invoke<Tool[]>("toolchain", { language });
+export type Tool = {
+  id: string;
+  name: string;
+  languages: string[];
+  path: string | null;
+  available: boolean;
+  custom: boolean;
+};
+
+export const toolchain = () => invoke<Tool[]>("toolchain");
+export const configureTool = (id: string, reset: boolean) => invoke<Tool[]>("configure_tool", { id, reset });
 
 type RunEvent = { type: "started"; index: number } | { type: "finished"; index: number; result: TestResult };
 type Outcome = { type: "completed" } | { type: "stopped" } | { type: "compileError"; log: string };

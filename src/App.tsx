@@ -5,6 +5,7 @@ import { getCurrent, onOpenUrl } from "@tauri-apps/plugin-deep-link";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Group, Panel } from "react-resizable-panels";
+import { CompilerPaths } from "@/components/CompilerPaths";
 import { Editor, type EditorDocument, type EditorHandle } from "@/components/Editor";
 import { Gutter } from "@/components/Gutter";
 import { Hint } from "@/components/IconButton";
@@ -34,6 +35,7 @@ import {
   saveTests,
   stopRun,
   takeSnapshot,
+  type Tool,
   toolchain,
 } from "@/lib/backend";
 import { createAutosave } from "@/lib/autosave";
@@ -99,9 +101,9 @@ export function App() {
   const [tests, setTests] = useState<TestCase[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [run, setRun] = useState<RunState>(IDLE);
-  const [missingTools, setMissingTools] = useState<Record<string, string[]>>({});
+  const [tools, setTools] = useState<Tool[]>([]);
   const [snapshots, setSnapshots] = useState<number[]>([]);
-  const [screen, setScreen] = useState<Screen>("problem");
+  const [screen, setScreen] = useState<Screen | "paths">("problem");
   const [dialog, setDialog] = useState<"picker" | "clearCode" | null>(null);
   const editor = useRef<EditorHandle>(null);
   const request = useRef(0);
@@ -111,7 +113,8 @@ export function App() {
 
   const language = findLanguage(settings.language);
   const selected = tests.find((t) => t.id === selectedId) ?? tests[0];
-  const missing = missingTools[language.id] ?? [];
+  const missingTools = (id: string) => tools.filter((t) => !t.available && t.languages.includes(id)).map((t) => t.name);
+  const missing = missingTools(language.id);
   const realCode = problem && problem.code !== SCRATCH ? problem.code : null;
 
   const [source] = useState(autosave);
@@ -430,13 +433,9 @@ export function App() {
 
   useEffect(() => {
     let live = true;
-    for (const { id } of LANGUAGES) {
-      toolchain(id).then((tools) => {
-        if (!live) return;
-        const names = tools.filter((tool) => !tool.path).map((tool) => tool.name);
-        setMissingTools((previous) => ({ ...previous, [id]: names }));
-      }, console.error);
-    }
+    toolchain().then((found) => live && setTools(found), (error) => {
+      if (live) notifyError("Could not load compiler paths", error);
+    });
     return () => {
       live = false;
     };
@@ -520,12 +519,12 @@ export function App() {
             </SelectTrigger>
             <SelectPopup alignItemWithTrigger={false} className="min-w-36">
               {LANGUAGE_ITEMS.map(({ value, label }) => {
-                const unavailable = missingTools[value]?.length > 0;
+                const unavailable = missingTools(value);
                 return (
                   <SelectItem
-                    className={unavailable ? "text-muted-foreground data-highlighted:text-muted-foreground" : undefined}
+                    className={unavailable.length ? "text-muted-foreground data-highlighted:text-muted-foreground" : undefined}
                     key={value}
-                    title={unavailable ? `${missingTools[value].join(", ")} not found` : undefined}
+                    title={unavailable.length ? `${unavailable.join(", ")} not found` : undefined}
                     value={value}
                   >
                     {label}
@@ -535,7 +534,7 @@ export function App() {
             </SelectPopup>
           </Select>
           {missing.length > 0 && (
-            <Hint label={`Install ${missing.join(" and ")} and add it to your PATH to run ${language.name}. Then restart Pretest.`}>
+            <Hint label={`Choose ${missing.join(" and ")} in Settings → Compiler paths to run ${language.name}.`}>
               <span className="flex items-center gap-1.5 truncate text-sm text-warning" tabIndex={0}>
                 <WarningIcon className="size-4 shrink-0" weight="fill" />
                 {missing.join(", ")} not found
@@ -620,7 +619,7 @@ export function App() {
         problem={problem && { code: realCode, title: problem.statement?.title ?? "Empty editor" }}
       />
       <div className="flex min-h-0 flex-1 pe-1.5 pb-1.5">
-        <Sidebar onSelect={setScreen} screen={screen} />
+        <Sidebar onSelect={setScreen} screen={screen === "paths" ? "settings" : screen} />
         <main className="min-w-0 flex-1">
           {problem ? (
             <Group defaultLayout={columns.defaultLayout} onLayoutChanged={columns.onLayoutChanged}>
@@ -651,11 +650,13 @@ export function App() {
                     </section>
                   )}
                 </div>
-                {screen !== "problem" && (
+                {screen === "paths" ? (
+                  <CompilerPaths tools={tools} onChange={setTools} onBack={() => setScreen("settings")} />
+                ) : screen !== "problem" && (
                   <section className="mx-auto h-full max-w-xl overflow-y-auto px-5 py-5" key={screen}>
                     <h1 className="mb-4 text-xl font-semibold">{screen === "settings" ? "Settings" : "Profile"}</h1>
                     {screen === "settings" ? (
-                      <Preferences onChange={updateSettings} settings={settings} />
+                      <Preferences onChange={updateSettings} onPaths={() => setScreen("paths")} settings={settings} />
                     ) : (
                       <ProfileScreen handle={settings.handle} onHandleChange={(handle) => updateSettings({ handle })} />
                     )}

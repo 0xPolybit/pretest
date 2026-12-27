@@ -53,7 +53,9 @@ has not been tried there.
 
 ## Languages
 
-Pretest uses the compilers on your computer. Each command must be on your `PATH`.
+Pretest looks for compilers and interpreters on your `PATH`. In **Settings > Compiler paths**,
+choose **Browse** to select an executable or **Reset** to use automatic detection again.
+Changes apply to the next run.
 
 | Language | Needs | Language | Needs |
 |---|---|---|---|
