@@ -3,6 +3,7 @@ import { fetchProfile, type Profile } from "@/lib/backend";
 import { Button } from "@/ui/button";
 import { Input } from "@/ui/input";
 import { Spinner } from "@/ui/spinner";
+import { SubmissionHistory } from "./SubmissionHistory";
 
 const CACHE_MS = 10 * 60 * 1000;
 let cache: { handle: string; at: number; profile: Profile } | null = null;
@@ -87,14 +88,17 @@ function Card({ handle }: { handle: string }) {
           {error}
         </p>
       ) : profile ? (
-        <dl className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(max(6.5rem,30%),1fr))] gap-x-3 gap-y-4 rounded-lg bg-muted p-4">
-          <Stat label="Rating" value={profile.rating ?? "None"} />
-          <Stat label="Best rating" value={profile.maxRating ?? "None"} />
-          <Stat label="Solved" value={profile.solved.toLocaleString()} />
-          <Stat label="Submissions" value={profile.submissions.toLocaleString()} />
-          <Stat label="Streak" value={days(profile.currentStreak)} />
-          <Stat label="Best streak" value={days(profile.longestStreak)} />
-        </dl>
+        <>
+          <dl className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(max(6.5rem,30%),1fr))] gap-x-3 gap-y-4 rounded-lg bg-muted p-4">
+            <Stat label="Rating" value={profile.rating ?? "None"} />
+            <Stat label="Best rating" value={profile.maxRating ?? "None"} />
+            <Stat label="Solved" value={profile.solved.toLocaleString()} />
+            <Stat label="Submissions" value={profile.submissions.toLocaleString()} />
+            <Stat label="Streak" value={days(profile.currentStreak)} />
+            <Stat label="Best streak" value={days(profile.longestStreak)} />
+          </dl>
+          <SubmissionHistory history={profile.history} />
+        </>
       ) : (
         <div className="grid h-36 place-items-center" role="status">
           <Spinner className="size-5 text-muted-foreground" />
