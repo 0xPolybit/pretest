@@ -3,7 +3,7 @@ import { getVersion } from "@tauri-apps/api/app";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { getCurrent, onOpenUrl } from "@tauri-apps/plugin-deep-link";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Group, Panel } from "react-resizable-panels";
 import { Editor, type EditorDocument, type EditorHandle } from "@/components/Editor";
 import { Gutter } from "@/components/Gutter";
@@ -36,6 +36,7 @@ import {
   type Tool,
   toolchain,
 } from "@/lib/backend";
+import { createAutosave } from "@/lib/autosave";
 import { parseCode } from "@/lib/code";
 import { findLanguage, LANGUAGES } from "@/lib/languages";
 import { DEFAULT_SETTINGS, FONT_SIZES, usePanelLayout, useRecents, useSettings } from "@/lib/settings";
@@ -66,7 +67,6 @@ import {
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@/ui/select";
 import { toastManager } from "@/ui/toast";
 
-const AUTOSAVE_MS = 800;
 const IDLE: RunState = { running: false, current: null, results: {}, compileError: null, stale: false };
 const LANGUAGE_ITEMS = LANGUAGES.map((l) => ({ value: l.id, label: l.name }));
 
@@ -83,25 +83,8 @@ const newTest = (test?: TestInput): TestCase => ({
   expected: test?.expected ?? "",
 });
 
-/** Flush pending edits before switching documents or closing the window. */
-function useAutosave(write: () => Promise<void>) {
-  const timer = useRef<number>(undefined);
-  const latest = useRef(write);
-  latest.current = write;
-  const flush = useCallback(async () => {
-    if (timer.current === undefined) return;
-    clearTimeout(timer.current);
-    timer.current = undefined;
-    await latest.current();
-  }, []);
-  const schedule = useCallback(() => {
-    clearTimeout(timer.current);
-    timer.current = window.setTimeout(
-      () => flush().catch((error) => notifyError("Your changes were not saved", error)),
-      AUTOSAVE_MS,
-    );
-  }, [flush]);
-  return { flush, schedule };
+function autosave() {
+  return createAutosave((error) => notifyError("Your changes were not saved", error));
 }
 
 export function App() {
@@ -130,8 +113,8 @@ export function App() {
   const missing = tools.filter((t) => !t.path).map((t) => t.name);
   const realCode = problem && problem.code !== SCRATCH ? problem.code : null;
 
-  const source = useAutosave(() => saveSource(problem!.code, language.id, editor.current!.getSource()));
-  const testFile = useAutosave(() => saveTests(problem!.code, tests.filter((t) => t.custom)));
+  const [source] = useState(autosave);
+  const [testFile] = useState(autosave);
 
   // Finish saving before replacing the editor contents. Scratch documents have no snapshots.
   const leaveEditor = async () => {
@@ -236,7 +219,7 @@ export function App() {
 
   const changeTests = (next: TestCase[]) => {
     setTests(next);
-    testFile.schedule();
+    testFile.schedule(() => saveTests(problem!.code, next.filter((t) => t.custom)));
   };
 
   const addTests = (added: TestInput[] = [{ input: "", expected: "" }]) => {
@@ -571,7 +554,8 @@ export function App() {
           document={document}
           languageId={language.id}
           onChange={() => {
-            source.schedule();
+            const text = editor.current!.getSource();
+            source.schedule(() => saveSource(problem.code, language.id, text));
             setRun((r) => (r.stale || r.running ? r : { ...r, stale: true }));
           }}
           ref={editor}
