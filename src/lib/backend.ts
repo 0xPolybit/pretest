@@ -80,9 +80,13 @@ type User = {
 };
 export type Profile = User & ReturnType<typeof submissionStats>;
 
+export function fetchSubmissions(handle: string) {
+  return codeforces<Submission[]>("user.status", { handle, from: "1", count: "10000" });
+}
+
 export async function fetchProfile(handle: string): Promise<Profile> {
   const [user] = await codeforces<User[]>("user.info", { handles: handle });
-  const submissions = await codeforces<Submission[]>("user.status", { handle, from: "1", count: "10000" });
+  const submissions = await fetchSubmissions(handle);
   return { ...user, ...submissionStats(submissions, Date.now() / 1000) };
 }
 

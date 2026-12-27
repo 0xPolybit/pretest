@@ -7,6 +7,22 @@ export type Submission = {
   problem: { contestId?: number; index: string; name: string };
 };
 
+/** user.status returns newest first. An acceptance anywhere overrides later retries. */
+export function latestUnsolved(submissions: Submission[]) {
+  const solved = new Set<string>();
+  const attempts = new Map<string, string>();
+  for (const { problem, verdict } of submissions) {
+    if (!problem.contestId || !verdict || verdict === "TESTING") continue;
+    const code = `${problem.contestId}${problem.index}`;
+    if (verdict === "OK") solved.add(code);
+    else attempts.set(code, problem.name);
+  }
+  return [...attempts]
+    .filter(([code]) => !solved.has(code))
+    .slice(0, 5)
+    .map(([code, title]) => ({ code, title }));
+}
+
 const DAY = 86_400;
 
 /** Streaks count consecutive UTC days with an accepted solution. */

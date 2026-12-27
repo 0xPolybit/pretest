@@ -1,11 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { problemStatus, submissionStats, type Submission } from "./profile.ts";
+import { latestUnsolved, problemStatus, submissionStats, type Submission } from "./profile.ts";
 
 const on = (day: number, index: string, verdict = "OK"): Submission => ({
   creationTimeSeconds: day * 86_400 + 60,
   verdict,
   problem: { contestId: 4, index, name: index },
+});
+
+test("keeps five distinct recent attempts and excludes solved problems even after retries", () => {
+  const failed = (index: string) => on(1, index, "WRONG_ANSWER");
+  const rows = [failed("A"), failed("B"), failed("C"), failed("B"), on(1, "A"),
+    on(1, "D", "TESTING"), ...["E", "F", "G", "H"].map(failed)];
+  assert.deepEqual(latestUnsolved(rows).map((r) => r.code), ["4B", "4C", "4E", "4F", "4G"]);
 });
 
 test("counts solved problems and streaks", () => {
