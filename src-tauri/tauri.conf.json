@@ -33,6 +33,7 @@
     "targets": "all",
     "category": "DeveloperTool",
     "shortDescription": "A focused desktop IDE for Codeforces",
+    "publisher": "Swastik Biswas",
     "copyright": "Copyright (c) 2026 Swastik Biswas",
     "license": "MIT",
     "licenseFile": "../LICENSE",
