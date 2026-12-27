@@ -8,7 +8,8 @@ import {
   PlusIcon,
   XCircleIcon,
 } from "@phosphor-icons/react";
-import { type ReactNode, useEffect, useRef } from "react";
+import { Fragment, type ReactNode, useEffect, useRef } from "react";
+import { Group, Panel, useDefaultLayout } from "react-resizable-panels";
 import { cn } from "@/lib/cn";
 import {
   formatMemory,
@@ -22,6 +23,7 @@ import {
 import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from "@/ui/menu";
 import { Spinner } from "@/ui/spinner";
 import { Button } from "@/ui/button";
+import { Gutter } from "./Gutter";
 import { IconButton } from "./IconButton";
 
 /** Long outputs are cut on screen only. Copying gives all of it. */
@@ -75,6 +77,7 @@ export function TestsPane({
   onCopy: (text: string) => void;
   onCopyReport: () => void;
 }) {
+  const columns = useDefaultLayout({ id: "pretest-columns" });
   const file = useRef<HTMLInputElement>(null);
   const tabs = useRef<HTMLDivElement>(null);
   const result = selected && run.results[selected.id];
@@ -194,46 +197,51 @@ export function TestsPane({
           {run.compileError || "The compiler failed without a message."}
         </pre>
       ) : selected ? (
-        <div className="grid min-h-0 flex-1 grid-cols-3 gap-2 px-2 pb-2">
-          {(["input", "expected"] as const).map((field) => (
-            <Block copy={() => onCopy(selected[field])} key={field} title={field === "input" ? "Input" : "Expected"}>
-              {selected.custom ? (
-                <textarea
-                  aria-label={field === "input" ? "Input" : "Expected output"}
-                  className="block size-full resize-none bg-transparent px-3 pb-3 outline-none placeholder:text-muted-foreground"
-                  onChange={(event) => onEdit(selected.id, { [field]: event.target.value })}
-                  placeholder={field === "expected" ? "Optional" : undefined}
-                  spellCheck={false}
-                  value={selected[field]}
-                />
-              ) : (
-                <Output markedLine={field === "expected" ? result?.wrongLine : null} text={selected[field]} />
+        <div className="min-h-0 flex-1 px-2 pb-2">
+          <Group defaultLayout={columns.defaultLayout} onLayoutChanged={columns.onLayoutChanged}>
+            {(["input", "expected"] as const).map((field) => (
+              <Fragment key={field}>
+                <Block copy={() => onCopy(selected[field])} title={field === "input" ? "Input" : "Expected"}>
+                  {selected.custom ? (
+                    <textarea
+                      aria-label={field === "input" ? "Input" : "Expected output"}
+                      className="block size-full resize-none bg-transparent px-3 pb-3 outline-none placeholder:text-muted-foreground"
+                      onChange={(event) => onEdit(selected.id, { [field]: event.target.value })}
+                      placeholder={field === "expected" ? "Optional" : undefined}
+                      spellCheck={false}
+                      value={selected[field]}
+                    />
+                  ) : (
+                    <Output markedLine={field === "expected" ? result?.wrongLine : null} text={selected[field]} />
+                  )}
+                </Block>
+                <Gutter label={field === "input" ? "Resize input and expected" : "Resize expected and output"} />
+              </Fragment>
+            ))}
+            <Block
+              copy={result && (() => onCopy(result.stdout))}
+              meta={result && `${result.timeMs} ms, ${formatMemory(result.memoryKb)}`}
+              title="Output"
+            >
+              {result && (
+                <div className={cn("transition-opacity", run.stale && "opacity-45")}>
+                  {isFailure(result.verdict) && result.verdict !== "wrongAnswer" && (
+                    <p className="px-3 pb-2 font-sans text-destructive text-sm">
+                      {VERDICT_LABEL[result.verdict]}
+                      {result.verdict === "runtimeError" && result.exitCode !== null && `, exit code ${result.exitCode}`}
+                    </p>
+                  )}
+                  <Output markedLine={result.wrongLine} text={result.stdout} />
+                  {result.stderr.trim() && (
+                    <>
+                      <p className="px-3 pt-2 pb-1 font-sans text-muted-foreground text-sm">Errors</p>
+                      <Output text={result.stderr} />
+                    </>
+                  )}
+                </div>
               )}
             </Block>
-          ))}
-          <Block
-            copy={result && (() => onCopy(result.stdout))}
-            meta={result && `${result.timeMs} ms, ${formatMemory(result.memoryKb)}`}
-            title="Output"
-          >
-            {result && (
-              <div className={cn("transition-opacity", run.stale && "opacity-45")}>
-                {isFailure(result.verdict) && result.verdict !== "wrongAnswer" && (
-                  <p className="px-3 pb-2 font-sans text-destructive text-sm">
-                    {VERDICT_LABEL[result.verdict]}
-                    {result.verdict === "runtimeError" && result.exitCode !== null && `, exit code ${result.exitCode}`}
-                  </p>
-                )}
-                <Output markedLine={result.wrongLine} text={result.stdout} />
-                {result.stderr.trim() && (
-                  <>
-                    <p className="px-3 pt-2 pb-1 font-sans text-muted-foreground text-sm">Errors</p>
-                    <Output text={result.stderr} />
-                  </>
-                )}
-              </div>
-            )}
-          </Block>
+          </Group>
         </div>
       ) : (
         <p className="px-4 text-muted-foreground text-sm">This problem has no examples. Add a pretest to run your code.</p>
@@ -244,13 +252,13 @@ export function TestsPane({
 
 function Block({ title, meta, copy, children }: { title: string; meta?: string; copy?: () => void; children: ReactNode }) {
   return (
-    <div className="group flex min-h-0 min-w-0 flex-col rounded-sm bg-muted">
+    <Panel className="group flex min-h-0 min-w-0 flex-col rounded-sm bg-muted" id={title} minSize={120}>
       <div className="flex h-9 shrink-0 items-center gap-2 ps-3 pe-1 text-muted-foreground text-sm">
-        <h3 className="flex-1 truncate">{title}</h3>
-        {meta && <span className="truncate tabular-nums">{meta}</span>}
+        <h3 className="shrink-0">{title}</h3>
+        {meta && <span className="ms-auto truncate tabular-nums">{meta}</span>}
         {copy && (
           <IconButton
-            className="opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
+            className="ms-auto opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
             label={`Copy ${title.toLowerCase()}`}
             onClick={copy}
           >
@@ -259,7 +267,7 @@ function Block({ title, meta, copy, children }: { title: string; meta?: string; 
         )}
       </div>
       <div className="min-h-0 flex-1 select-text overflow-auto font-mono text-[12.5px] leading-[1.55]">{children}</div>
-    </div>
+    </Panel>
   );
 }
 
