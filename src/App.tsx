@@ -34,7 +34,6 @@ import {
   saveTests,
   stopRun,
   takeSnapshot,
-  type Tool,
   toolchain,
 } from "@/lib/backend";
 import { createAutosave } from "@/lib/autosave";
@@ -100,7 +99,7 @@ export function App() {
   const [tests, setTests] = useState<TestCase[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [run, setRun] = useState<RunState>(IDLE);
-  const [tools, setTools] = useState<Tool[]>([]);
+  const [missingTools, setMissingTools] = useState<Record<string, string[]>>({});
   const [snapshots, setSnapshots] = useState<number[]>([]);
   const [screen, setScreen] = useState<Screen>("problem");
   const [dialog, setDialog] = useState<"picker" | "clearCode" | null>(null);
@@ -112,7 +111,7 @@ export function App() {
 
   const language = findLanguage(settings.language);
   const selected = tests.find((t) => t.id === selectedId) ?? tests[0];
-  const missing = tools.filter((t) => !t.path).map((t) => t.name);
+  const missing = missingTools[language.id] ?? [];
   const realCode = problem && problem.code !== SCRATCH ? problem.code : null;
 
   const [source] = useState(autosave);
@@ -431,12 +430,17 @@ export function App() {
 
   useEffect(() => {
     let live = true;
-    setTools([]);
-    toolchain(language.id).then((found) => live && setTools(found), console.error);
+    for (const { id } of LANGUAGES) {
+      toolchain(id).then((tools) => {
+        if (!live) return;
+        const names = tools.filter((tool) => !tool.path).map((tool) => tool.name);
+        setMissingTools((previous) => ({ ...previous, [id]: names }));
+      }, console.error);
+    }
     return () => {
       live = false;
     };
-  }, [language.id]);
+  }, []);
 
   useEffect(() => {
     setStatus(null);
@@ -515,11 +519,19 @@ export function App() {
               <SelectValue />
             </SelectTrigger>
             <SelectPopup alignItemWithTrigger={false} className="min-w-36">
-              {LANGUAGE_ITEMS.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
-                  {item.label}
-                </SelectItem>
-              ))}
+              {LANGUAGE_ITEMS.map(({ value, label }) => {
+                const unavailable = missingTools[value]?.length > 0;
+                return (
+                  <SelectItem
+                    className={unavailable ? "text-muted-foreground data-highlighted:text-muted-foreground" : undefined}
+                    key={value}
+                    title={unavailable ? `${missingTools[value].join(", ")} not found` : undefined}
+                    value={value}
+                  >
+                    {label}
+                  </SelectItem>
+                );
+              })}
             </SelectPopup>
           </Select>
           {missing.length > 0 && (
