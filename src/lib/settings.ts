@@ -1,4 +1,6 @@
+import { invoke } from "@tauri-apps/api/core";
 import { useCallback, useState } from "react";
+import { useDefaultLayout } from "react-resizable-panels";
 
 export type Settings = {
   theme: "dark" | "black" | "light";
@@ -40,9 +42,42 @@ export function read<T>(key: string, fallback: T): T {
   }
 }
 
+type Workspace = { language: string; layouts: Record<string, string> };
+
+const initialSettings = { ...DEFAULT_SETTINGS, ...read<Partial<Settings>>("settings", {}) };
+let workspace: Workspace = { language: initialSettings.language, layouts: {} };
+
+export async function restoreWorkspace() {
+  const saved = await invoke<Workspace | null>("load_workspace");
+  if (saved) workspace = saved;
+}
+
+function saveWorkspace() {
+  void invoke("save_workspace", { workspace }).catch(console.error);
+}
+
+const layoutStorage = {
+  getItem(key: string) {
+    return workspace.layouts[key] ?? localStorage.getItem(key);
+  },
+  setItem(key: string, value: string) {
+    workspace.layouts[key] = value;
+    localStorage.setItem(key, value);
+    saveWorkspace();
+  },
+};
+
+export function usePanelLayout(id: string) {
+  return useDefaultLayout({ id, storage: layoutStorage, onlySaveAfterUserInteractions: true });
+}
+
 export function useSettings() {
-  const [settings, setSettings] = useState<Settings>(() => ({ ...DEFAULT_SETTINGS, ...read("settings", {}) }));
+  const [settings, setSettings] = useState<Settings>(() => ({ ...initialSettings, language: workspace.language }));
   const update = useCallback((change: Partial<Settings>) => {
+    if (change.language && change.language !== workspace.language) {
+      workspace.language = change.language;
+      saveWorkspace();
+    }
     setSettings((previous) => {
       const next = { ...previous, ...change };
       localStorage.setItem("settings", JSON.stringify(next));

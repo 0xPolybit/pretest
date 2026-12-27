@@ -9,8 +9,9 @@ import {
   XCircleIcon,
 } from "@phosphor-icons/react";
 import { Fragment, type ReactNode, useEffect, useRef } from "react";
-import { Group, Panel, useDefaultLayout } from "react-resizable-panels";
+import { Group, Panel } from "react-resizable-panels";
 import { cn } from "@/lib/cn";
+import { usePanelLayout } from "@/lib/settings";
 import {
   formatMemory,
   isFailure,
@@ -77,7 +78,7 @@ export function TestsPane({
   onCopy: (text: string) => void;
   onCopyReport: () => void;
 }) {
-  const columns = useDefaultLayout({ id: "pretest-columns" });
+  const columns = usePanelLayout("pretest-columns");
   const file = useRef<HTMLInputElement>(null);
   const tabs = useRef<HTMLDivElement>(null);
   const result = selected && run.results[selected.id];

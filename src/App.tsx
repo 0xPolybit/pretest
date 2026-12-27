@@ -4,7 +4,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { getCurrent, onOpenUrl } from "@tauri-apps/plugin-deep-link";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Group, Panel, useDefaultLayout } from "react-resizable-panels";
+import { Group, Panel } from "react-resizable-panels";
 import { Editor, type EditorDocument, type EditorHandle } from "@/components/Editor";
 import { Gutter } from "@/components/Gutter";
 import { Hint } from "@/components/IconButton";
@@ -38,7 +38,7 @@ import {
 } from "@/lib/backend";
 import { parseCode } from "@/lib/code";
 import { findLanguage, LANGUAGES } from "@/lib/languages";
-import { DEFAULT_SETTINGS, FONT_SIZES, useRecents, useSettings } from "@/lib/settings";
+import { DEFAULT_SETTINGS, FONT_SIZES, usePanelLayout, useRecents, useSettings } from "@/lib/settings";
 import { parseStatement, type Statement } from "@/lib/statement";
 import { formatReport, isFailure, parseTests, type TestCase, type TestInput } from "@/lib/tests";
 import {
@@ -122,8 +122,8 @@ export function App() {
   const editor = useRef<EditorHandle>(null);
   const request = useRef(0);
   const runId = useRef(0);
-  const columns = useDefaultLayout({ id: "columns" });
-  const rows = useDefaultLayout({ id: "rows" });
+  const columns = usePanelLayout("columns");
+  const rows = usePanelLayout("rows");
 
   const language = findLanguage(settings.language);
   const selected = tests.find((t) => t.id === selectedId) ?? tests[0];
