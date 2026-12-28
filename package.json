@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "test": "node --test \"src/**/*.test.ts\"",
+    "test": "node --test \"src/**/*.test.ts\" \"site/**/*.test.ts\"",
+    "site": "vite site",
+    "site:build": "tsc --noEmit && vite build site",
     "tauri": "tauri"
   },
   "dependencies": {
