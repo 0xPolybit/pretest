@@ -7,6 +7,7 @@
     <a href="https://github.com/0xPolybit/pretest/actions/workflows/ci.yml"><img src="https://github.com/0xPolybit/pretest/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2468f2" alt="MIT license"></a>
   </p>
+  <p><a href="https://0xpolybit.github.io/pretest/"><b>Try it in your browser</b></a></p>
   <p>
     <a href="#features">Features</a> ·
     <a href="#installation">Installation</a> ·
@@ -145,6 +146,7 @@ flowchart LR
 | Path | Contents |
 |---|---|
 | `src/components`, `src/ui` | Screens and the shared UI kit |
+| `site` | The landing page, with a working demo |
 | `src/lib` | Parsing, autosave, profile and contest logic, with tests beside it |
 | `src-tauri/src/judge.rs` | Compiles once per run, then compares each test's output |
 | `src-tauri/src/process.rs` | Time and output limits, peak memory, and stopping a program's child processes |
@@ -171,6 +173,7 @@ open an issue before you write it.
 npm run tauri dev                                 # run the app
 npm test                                          # front-end tests
 npm run build                                     # type-check and bundle
+npm run site                                      # run the landing page
 cargo test --manifest-path src-tauri/Cargo.toml   # back-end tests; needs Python and rustc
 ```
 

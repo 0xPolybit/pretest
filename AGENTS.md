@@ -74,7 +74,9 @@ For work with several steps, state a short plan with a check for each step.
 | `src/lib/` | Pure TypeScript logic, with tests beside it |
 | `src/components/` | The app's own components |
 | `src/ui/` | Coss UI kit components, restyled through tokens |
-| `src/styles.css` | Design tokens and statement typography |
+| `src/tokens.css` | Fonts, colours and the Run button finish, shared with `site` |
+| `src/styles.css` | App theme and statement typography |
+| `site/` | Landing page, published to GitHub Pages from `main` |
 | `DESIGN.md` | Brand, colour, type and voice |
 
 ## Commands
@@ -82,6 +84,8 @@ For work with several steps, state a short plan with a check for each step.
 ```bash
 npm run tauri dev                                    # run the app
 npm run build                                        # type-check and bundle the front end
+npm run site                                         # run the landing page
+npm run site:build                                   # type-check and bundle the landing page
 npm test                                             # front-end tests
 cargo test --manifest-path src-tauri/Cargo.toml      # back-end tests; needs Python and rustc
 ```
@@ -98,5 +102,6 @@ cargo test --manifest-path src-tauri/Cargo.toml      # back-end tests; needs Pyt
   snapshot. Changing a stored format needs a migration.
 - **Network:** identify as `Pretest/<version>`. Do not impersonate a browser or work around a
   Codeforces browser check; show the error instead.
-- **Adding a language:** add it to both `languages.rs` and `src/lib/languages.ts`, with the same id.
+- **Adding a language:** add it to `languages.rs` and `src/lib/languages.ts`, with the same id, and its
+  commands to `site/languages.ts`.
 - **Verdict wording** follows Codeforces, for example "Wrong answer on pretest 2".

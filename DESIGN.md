@@ -14,7 +14,7 @@ interface. Everything else stays out of the way until it is needed.
 
 ## Colour
 
-Tokens live in `src/styles.css`. Use them instead of hex values in components.
+Tokens live in `src/tokens.css`. Use them instead of hex values in components.
 
 | Token | Dark | Light | Use |
 |---|---|---|---|
@@ -61,6 +61,13 @@ Numbers that change use tabular figures. Never set text in all capitals.
 - Motion is short and explains a change: `animate-enter` (160ms) for a new screen or result, `animate-pop`
   (160ms) for a verdict, 100 to 150ms for hover, press, menus and dialogs. Never animate the code or typing.
   Movement uses `motion-safe`, so the reduced motion setting turns it off.
+
+## Landing page
+
+- `site` uses the app's tokens, panels and 8px gaps. The page is the desk, so panels sit straight on `frame`.
+- The demo runs the visitor's code for real. Never fake a verdict.
+- Text is 15px or more outside the demo. Panels may rise once as they scroll in.
+- The download panel is the one place filled with the mark colour.
 
 ## Voice
 
