@@ -1,9 +1,11 @@
 import { javascript } from "@codemirror/lang-javascript";
-import { Prec } from "@codemirror/state";
+import { history } from "@codemirror/commands";
+import { Prec, Transaction } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { basicSetup } from "codemirror";
 import { editorTheme } from "../src/lib/editor-theme.ts";
 import { isFailure, summarize, type TestInput, type TestResult, VERDICT_LABEL } from "../src/lib/tests.ts";
+import { edits } from "./edits.ts";
 import { runTest } from "./judge.ts";
 import { COMMANDS } from "./languages.ts";
 
@@ -57,6 +59,8 @@ let results: (TestResult | undefined)[] = [];
 let selected = 0;
 let running: { index: number; controller: AbortController } | null = null;
 let stale = false;
+/** Raised to stop the code being written, by the next version or by the visitor typing. */
+let writing: AbortController | null = null;
 
 const editor = new EditorView({
   parent: $("#editor"),
@@ -65,9 +69,12 @@ const editor = new EditorView({
     editorTheme,
     Prec.highest(keymap.of([{ key: "Mod-Enter", run: () => (start(), true) }])),
     basicSetup,
+    // Everything `write` does is one step to undo. Only its changes have no user event.
+    history({ joinToEvent: (transaction) => !transaction.annotation(Transaction.userEvent) }),
     javascript(),
     EditorView.contentAttributes.of({ "aria-label": "Source code", spellcheck: "false" }),
-    EditorView.updateListener.of(({ docChanged }) => {
+    EditorView.updateListener.of(({ docChanged, transactions }) => {
+      if (docChanged && transactions.some((t) => t.annotation(Transaction.userEvent))) writing?.abort();
       if (!docChanged || stale) return;
       stale = true;
       render();
@@ -190,7 +197,8 @@ async function run() {
 
 let finished = Promise.resolve();
 const start = () => {
-  if (!running) finished = run();
+  // A version being written runs by itself when it is complete.
+  if (!running && !writing) finished = run();
 };
 
 $("#run").onclick = () => (running ? running.controller.abort() : start());
@@ -214,14 +222,54 @@ $(".tabs").onkeydown = ({ key }) => {
   render();
   ($(".tabs").children[selected] as HTMLElement).focus();
 };
+
+/** Edits the code the way a person would: the cursor deletes and types only what differs. */
+async function write(target: string, { signal }: AbortController) {
+  const changes = edits(editor.state.doc.toString(), target);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    editor.dispatch({ changes });
+    return;
+  }
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+  let moved = 0;
+  for (const { from, to, insert } of changes) {
+    const start = from + moved;
+    moved += insert.length - (to - from);
+    let end = to + start - from;
+    const { scrollDOM } = editor;
+    scrollDOM.scrollTop = editor.lineBlockAt(start).top - scrollDOM.clientHeight / 2;
+    // Long edits take bigger steps, so none lasts much more than a second.
+    for (const step = Math.ceil((end - start) / 40); end > start; await wait(28)) {
+      if (signal.aborted) return;
+      const next = Math.max(start, end - step);
+      editor.dispatch({ changes: { from: next, to: end }, selection: { anchor: next } });
+      end = next;
+    }
+    for (let typed = 0, step = Math.ceil(insert.length / 40); typed < insert.length; typed += step, await wait(28)) {
+      if (signal.aborted) return;
+      const text = insert.slice(typed, typed + step);
+      editor.dispatch({ changes: { from: start + typed, insert: text }, selection: { anchor: start + typed + text.length } });
+    }
+    await wait(180);
+    if (signal.aborted) return;
+  }
+}
+
 for (const button of document.querySelectorAll<HTMLElement>("[data-load]")) {
   button.onclick = async () => {
     running?.controller.abort();
-    // An edit rather than a new document, so Ctrl+Z brings the visitor's code back.
-    editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: VERSIONS[button.dataset.load!] } });
+    writing?.abort();
+    const mine = new AbortController();
+    writing = mine;
+    $("#editor").classList.add("writing");
+    if (matchMedia("(max-width: 860px)").matches) $(".code").scrollIntoView({ behavior: "smooth" });
+    await write(VERSIONS[button.dataset.load!], mine);
+    if (writing !== mine) return;
+    writing = null;
+    $("#editor").classList.remove("writing");
+    if (mine.signal.aborted) return;
     // Let the stopped run finish first.
     await finished;
-    if (matchMedia("(max-width: 860px)").matches) $("#tests").scrollIntoView({ block: "center", behavior: "smooth" });
     start();
   };
 }

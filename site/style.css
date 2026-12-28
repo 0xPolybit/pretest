@@ -310,6 +310,10 @@ h1 {
   outline: none !important;
   font-size: 13.5px;
 }
+/* The cursor writes while the focus stays on the button that was pressed. */
+#editor.writing .cm-cursor {
+  display: block;
+}
 
 .tests {
   display: flex;

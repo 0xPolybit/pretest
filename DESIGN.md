@@ -66,6 +66,7 @@ Numbers that change use tabular figures. Never set text in all capitals.
 
 - `site` uses the app's tokens, panels and 8px gaps. The page is the desk, so panels sit straight on `frame`.
 - The demo runs the visitor's code for real. Never fake a verdict.
+- Loading a version of the code is the one place typing is animated: the cursor rewrites only what differs.
 - Text is 15px or more outside the demo. Panels may rise once as they scroll in.
 - The download panel is the one place filled with the mark colour.
 
