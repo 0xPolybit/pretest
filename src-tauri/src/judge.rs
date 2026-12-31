@@ -83,14 +83,26 @@ fn lines(output: &str) -> Vec<&str> {
     lines
 }
 
-/// First line (from 1) where the outputs differ. YES/NO answers ignore case, as on Codeforces.
+fn same_line(actual: &str, expected: &str) -> bool {
+    if actual == expected {
+        return true;
+    }
+    // Keep each separator in the comparison, even when an answer token ignores case.
+    actual.len() == expected.len()
+        && actual.split_inclusive(char::is_whitespace)
+            .zip(expected.split_inclusive(char::is_whitespace))
+            .all(|(actual, expected)| {
+                let word = expected.trim_end();
+                actual == expected
+                    || ((word.eq_ignore_ascii_case("yes") || word.eq_ignore_ascii_case("no"))
+                        && actual.eq_ignore_ascii_case(expected))
+            })
+}
+
+/// First line (from 1) where the outputs differ. YES/NO answer tokens ignore case.
 fn first_difference(actual: &str, expected: &str) -> Option<usize> {
-    let yes_no = expected
-        .split_whitespace()
-        .all(|word| word.eq_ignore_ascii_case("yes") || word.eq_ignore_ascii_case("no"));
     let (actual, expected) = (lines(actual), lines(expected));
-    let same = |a: &&str, b: &&str| if yes_no { a.eq_ignore_ascii_case(b) } else { a == b };
-    let shared = actual.iter().zip(&expected).take_while(|(a, b)| same(a, b)).count();
+    let shared = actual.iter().zip(&expected).take_while(|(a, b)| same_line(a, b)).count();
     (shared < actual.len().max(expected.len())).then_some(shared + 1)
 }
 
@@ -274,10 +286,20 @@ mod tests {
     }
 
     #[test]
+    fn comparison_ignores_case_only_for_yes_no_tokens_in_mixed_output() {
+        assert_eq!(first_difference("yEs 2\n1 3\nnO", "YES 2\n1 3\nNO"), None);
+        assert_eq!(first_difference("yes 2\nabc", "YES 2\nABC"), Some(2));
+        assert_eq!(first_difference("yes 2\nYES", "YES 2\nNO"), Some(2));
+        assert_eq!(first_difference("yes  2", "YES 2"), Some(1));
+        assert_eq!(first_difference("yesman 2", "YESMAN 2"), Some(1));
+    }
+
+    #[test]
     fn verdicts() {
         let double = "print(int(input()) * 2)";
         let passed = python(double, "21", "42", LIMITS);
         assert_eq!(passed.verdict, Verdict::Passed);
+        assert_eq!(python("print('yEs 2\\n1 3\\nnO')", "", "YES 2\n1 3\nNO", LIMITS).verdict, Verdict::Passed);
         assert!(passed.memory_kb > 1000, "{} KB", passed.memory_kb);
         let wrong = python(double, "21", "41", LIMITS);
         assert_eq!((wrong.verdict, wrong.wrong_line), (Verdict::WrongAnswer, Some(1)));
