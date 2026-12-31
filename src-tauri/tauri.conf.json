@@ -26,7 +26,13 @@
     }
   },
   "plugins": {
-    "deep-link": { "desktop": { "schemes": ["pretest"] } }
+    "deep-link": { "desktop": { "schemes": ["pretest"] } },
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDc3ODVGMjdDMzkzODgyM0YKUldRL2dqZzVmUEtGZDhuQk1RY0RvdzZvbTZnU2xrR203dzlPWHN5YVhCZ2NiTmZ3QStQejdsMlAK",
+      "endpoints": ["https://github.com/0xPolybit/pretest/releases/latest/download/latest.json"],
+      "requireSignedVersion": true,
+      "windows": { "installMode": "passive" }
+    }
   },
   "bundle": {
     "active": true,

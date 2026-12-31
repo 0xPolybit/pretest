@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useCallback, useState } from "react";
 import { useDefaultLayout } from "react-resizable-panels";
+import { createAutosave } from "./autosave";
 
 export type Settings = {
   theme: "dark" | "black" | "light";
@@ -53,8 +54,11 @@ export async function restoreWorkspace() {
   if (saved?.handle == null && workspace.handle) saveWorkspace();
 }
 
+const workspaceSave = createAutosave(console.error);
+export const flushWorkspace = workspaceSave.flush;
+
 function saveWorkspace() {
-  void invoke("save_workspace", { workspace }).catch(console.error);
+  workspaceSave.schedule(() => invoke("save_workspace", { workspace }));
 }
 
 const layoutStorage = {

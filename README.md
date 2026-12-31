@@ -58,6 +58,13 @@ Install it with `pacman`, then launch **Pretest** from your app menu.
 sudo pacman -U ./pretest-0.1.1-1-x86_64.pkg.tar.zst
 ```
 
+### Updates
+
+On versions with in-app updates, the sidebar shows an install button when a signed release is available.
+Click it to save your work and install the release. Pretest reopens your problem afterward. On Arch Linux,
+approve the system prompt so `pacman` can update its installed package. Install the first release with
+this feature manually if you are on v0.1.1 or earlier.
+
 ### From source
 
 You need [Node.js](https://nodejs.org) 24, [Rust](https://rustup.rs) 1.95 or later, and the
@@ -188,8 +195,11 @@ cargo test --manifest-path src-tauri/Cargo.toml   # back-end tests; needs Python
 <summary><b>Releasing</b> (maintainers)</summary>
 
 1. Set the same version in `package.json`, `src-tauri/Cargo.toml`, their lockfiles and `packaging/arch/PKGBUILD`. Update `CHANGELOG.md`.
-2. Push a matching tag, such as `v0.1.1`. GitHub Actions builds both packages and drafts the release.
+2. Push a matching tag. GitHub Actions builds and signs both packages, adds `latest.json` and drafts the release.
 3. Verify the Windows installer and the Arch package, then publish the draft.
+
+Release signing uses the `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` repository
+secrets. Keep a secure backup of the signing key. Installed builds use its public key to verify updates.
 
 </details>
 

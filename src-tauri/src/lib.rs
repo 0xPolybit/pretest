@@ -3,6 +3,7 @@ mod languages;
 mod net;
 mod process;
 mod store;
+mod update;
 
 use tauri::{AppHandle, Manager};
 use tauri_plugin_dialog::DialogExt;
@@ -48,6 +49,7 @@ pub fn run() {
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         // The webview shows the window once the theme is applied, so visibility is not restored.
         .plugin(tauri_plugin_window_state::Builder::new().with_state_flags(WINDOW_STATE).build())
         .on_window_event(|window, event| {
@@ -62,11 +64,15 @@ pub fn run() {
             app.manage(store::Store(app.path().app_data_dir()?));
             app.manage(net::client()?);
             app.manage(judge::CurrentRun::default());
+            app.manage(update::InstallState::default());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             export_file,
             open_logs,
+            update::can_install_update,
+            update::check_update,
+            update::install_update,
             judge::run,
             judge::stop,
             languages::toolchain,

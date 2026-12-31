@@ -21,12 +21,15 @@ import { StatementPane } from "@/components/StatementPane";
 import { type RunState, TestsPane } from "@/components/TestsPane";
 import { TitleBar } from "@/components/TitleBar";
 import {
+  canInstallUpdate,
+  checkUpdate,
   clearCache,
   exportFile,
   fetchProblem,
   fetchSheets,
   fetchProblemSubmissions,
   findUpdate,
+  installUpdate,
   listSnapshots,
   loadSource,
   loadTests,
@@ -47,7 +50,7 @@ import { parseCode, splitCode } from "@/lib/code";
 import type { Contest } from "@/lib/contests";
 import { findLanguage, LANGUAGES } from "@/lib/languages";
 import { latestMatchingSubmission, problemStatus, type Submission } from "@/lib/profile";
-import { DEFAULT_SETTINGS, FONT_SIZES, usePanelLayout, useRecents, useSettings } from "@/lib/settings";
+import { DEFAULT_SETTINGS, FONT_SIZES, flushWorkspace, read, usePanelLayout, useRecents, useSettings } from "@/lib/settings";
 import { parseStatement, type Statement } from "@/lib/statement";
 import { formatReport, isFailure, parseTests, type TestCase, type TestInput } from "@/lib/tests";
 import {
@@ -76,6 +79,7 @@ import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@/u
 import { toastManager } from "@/ui/toast";
 
 const IDLE: RunState = { running: false, current: null, results: {}, compileError: null, stale: false };
+const UPDATE_RESUME = "resume-after-update";
 const LANGUAGE_ITEMS = LANGUAGES.map((l) => ({ value: l.id, label: l.name }));
 
 /** A null statement identifies the scratch editor. */
@@ -111,6 +115,11 @@ export function App() {
   const [snapshots, setSnapshots] = useState<number[]>([]);
   const [screen, setScreen] = useState<Screen | "paths" | "contest">("problem");
   const [activeContest, setActiveContest] = useState<Contest | null>(null);
+  const [availableUpdate, setAvailableUpdate] = useState<string | null>(null);
+  const [updating, setUpdating] = useState(false);
+  const [resumeAfterUpdate] = useState(() => read<Pick<Problem, "code" | "contestPage"> | null>(UPDATE_RESUME, null));
+  const checkingUpdate = useRef(false);
+  const installingUpdate = useRef(false);
   const [dialog, setDialog] = useState<"picker" | "import" | "clearCode" | null>(null);
   const editor = useRef<EditorHandle>(null);
   const request = useRef(0);
@@ -362,10 +371,16 @@ export function App() {
   };
 
   const checkForUpdate = async (silent: boolean) => {
+    if (checkingUpdate.current || installingUpdate.current) return;
+    checkingUpdate.current = true;
     try {
       const version = await getVersion();
       const tag = await findUpdate(version);
-      if (tag) {
+      const found = tag && await canInstallUpdate() ? await checkUpdate() : null;
+      setAvailableUpdate(found);
+      if (found) {
+        if (!silent) toastManager.add({ type: "info", title: `Pretest ${found} is ready to install from the sidebar` });
+      } else if (tag && !silent) {
         toastManager.add({
           type: "info",
           title: `Pretest ${tag} is available`,
@@ -380,6 +395,28 @@ export function App() {
       }
     } catch (error) {
       if (!silent) notifyError("Could not check for updates", error);
+    } finally {
+      checkingUpdate.current = false;
+    }
+  };
+
+  const applyUpdate = async () => {
+    if (!availableUpdate || installingUpdate.current) return;
+    if (!problem || loading || run.running || dialog) {
+      toastManager.add({ type: "info", title: "Finish your current action before updating Pretest" });
+      return;
+    }
+    installingUpdate.current = true;
+    setUpdating(true);
+    try {
+      await Promise.all([leaveEditor(), flushWorkspace()]);
+      localStorage.setItem(UPDATE_RESUME, JSON.stringify({ code: problem.code, contestPage: problem.contestPage }));
+      await installUpdate(availableUpdate);
+    } catch (error) {
+      localStorage.removeItem(UPDATE_RESUME);
+      installingUpdate.current = false;
+      setUpdating(false);
+      notifyError("Pretest could not install the update", error);
     }
   };
 
@@ -419,7 +456,7 @@ export function App() {
       if (!action) return;
       event.preventDefault();
       event.stopPropagation();
-      if (latest.current.dialog === null) action();
+      if (latest.current.dialog === null && !installingUpdate.current) action();
     };
     window.addEventListener("keydown", onKeyDown, { capture: true });
     return () => window.removeEventListener("keydown", onKeyDown, { capture: true });
@@ -427,14 +464,21 @@ export function App() {
 
   useEffect(() => {
     const openLinks = (urls: string[] | null) => {
+      if (installingUpdate.current) return;
       const code = urls?.map(parseCode).find((c) => c !== null);
       if (code) void latest.current.open(code);
     };
-    void latest.current.open(SCRATCH);
+    localStorage.removeItem(UPDATE_RESUME);
+    const resumedCode = resumeAfterUpdate && parseCode(resumeAfterUpdate.code);
+    void latest.current.open(resumedCode || SCRATCH, !!resumedCode && !!resumeAfterUpdate?.contestPage);
     void getCurrent().then(openLinks);
     const unlistenLinks = onOpenUrl(openLinks);
     const appWindow = getCurrentWindow();
     const unlistenClose = appWindow.onCloseRequested(async (event) => {
+      if (installingUpdate.current) {
+        event.preventDefault();
+        return;
+      }
       try {
         await latest.current.leaveEditor();
       } catch (error) {
@@ -444,7 +488,9 @@ export function App() {
     });
     void appWindow.show();
     void checkForUpdate(true);
+    const updateTimer = window.setInterval(() => void checkForUpdate(true), 30 * 60_000);
     return () => {
+      clearInterval(updateTimer);
       void unlistenLinks.then((stop) => stop());
       void unlistenClose.then((stop) => stop());
     };
@@ -659,6 +705,7 @@ export function App() {
         <Sidebar
           onSelect={(next) => setScreen(next === "contests" && activeContest ? "contest" : next)}
           screen={screen === "paths" ? "settings" : screen === "contest" ? "contests" : screen}
+          update={availableUpdate ? { version: availableUpdate, install: () => void applyUpdate() } : undefined}
         />
         <main className="min-w-0 flex-1">
           {problem ? (
@@ -756,6 +803,16 @@ export function App() {
           {picker}
         </DialogPopup>
       </Dialog>
+      <AlertDialog open={updating}>
+        <AlertDialogPopup className="max-w-sm">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Updating Pretest to {availableUpdate}</AlertDialogTitle>
+            <AlertDialogDescription role="status">
+              Pretest saves your work, installs the update, then reopens your problem.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+        </AlertDialogPopup>
+      </AlertDialog>
       <AlertDialog onOpenChange={(isOpen) => !isOpen && setDialog(null)} open={dialog === "clearCode"}>
         <AlertDialogPopup className="max-w-sm">
           <AlertDialogHeader>

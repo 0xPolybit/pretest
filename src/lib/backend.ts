@@ -42,6 +42,9 @@ export const readSnapshot = (code: string, language: string, stamp: number) =>
 export const clearCache = (cache: "problems" | "code") => invoke<void>("clear_cache", { cache });
 export const exportFile = (name: string, content: string) => invoke<boolean>("export_file", { name, content });
 export const openLogs = () => invoke<void>("open_logs");
+export const canInstallUpdate = () => invoke<boolean>("can_install_update");
+export const checkUpdate = () => invoke<string | null>("check_update");
+export const installUpdate = (version: string) => invoke<void>("install_update", { version });
 
 export type Tool = {
   id: string;
