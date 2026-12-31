@@ -30,6 +30,22 @@ export function contestDetails(name: string) {
   return { title: title || name, divisions };
 }
 
+export type ContestProblem = { code: string; index: string; name: string };
+
+export function contestProblems(html: string, contest: number): ContestProblem[] {
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  const problems = new Map<string, ContestProblem>();
+  for (const row of template.content.querySelectorAll<HTMLTableRowElement>("table.problems tr")) {
+    const index = row.cells[0]?.textContent?.trim();
+    if (!index || !/^[A-Z][A-Z0-9]{0,2}$/.test(index)) continue;
+    const path = `/contest/${contest}/problem/${index}`;
+    const name = row.cells[1]?.querySelector(`a[href="${path}"]`)?.textContent?.trim();
+    if (name) problems.set(index, { code: `${contest}${index}`, index, name });
+  }
+  return [...problems.values()];
+}
+
 export function registrationPage(html: string, handle: string, page: number) {
   const template = document.createElement("template");
   template.innerHTML = html;

@@ -6,6 +6,7 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Group, Panel } from "react-resizable-panels";
 import { CompilerPaths } from "@/components/CompilerPaths";
+import { ContestProblems } from "@/components/ContestProblems";
 import { Contests } from "@/components/Contests";
 import { Editor, type EditorDocument, type EditorHandle } from "@/components/Editor";
 import { Gutter } from "@/components/Gutter";
@@ -43,6 +44,7 @@ import {
 } from "@/lib/backend";
 import { createAutosave } from "@/lib/autosave";
 import { parseCode, splitCode } from "@/lib/code";
+import type { Contest } from "@/lib/contests";
 import { findLanguage, LANGUAGES } from "@/lib/languages";
 import { latestMatchingSubmission, problemStatus, type Submission } from "@/lib/profile";
 import { DEFAULT_SETTINGS, FONT_SIZES, usePanelLayout, useRecents, useSettings } from "@/lib/settings";
@@ -77,7 +79,7 @@ const IDLE: RunState = { running: false, current: null, results: {}, compileErro
 const LANGUAGE_ITEMS = LANGUAGES.map((l) => ({ value: l.id, label: l.name }));
 
 /** A null statement identifies the scratch editor. */
-type Problem = { code: string; statement: Statement | null };
+type Problem = { code: string; statement: Statement | null; contestPage: boolean };
 
 const notifyError = (title: string, error: unknown) =>
   toastManager.add({ type: "error", title, description: String(error) });
@@ -107,7 +109,8 @@ export function App() {
   const [run, setRun] = useState<RunState>(IDLE);
   const [tools, setTools] = useState<Tool[]>([]);
   const [snapshots, setSnapshots] = useState<number[]>([]);
-  const [screen, setScreen] = useState<Screen | "paths">("problem");
+  const [screen, setScreen] = useState<Screen | "paths" | "contest">("problem");
+  const [activeContest, setActiveContest] = useState<Contest | null>(null);
   const [dialog, setDialog] = useState<"picker" | "import" | "clearCode" | null>(null);
   const editor = useRef<EditorHandle>(null);
   const request = useRef(0);
@@ -150,9 +153,13 @@ export function App() {
     setDocument({ text: template.replace("|", ""), cursor: template.indexOf("|") });
   };
 
-  const open = async (code: string) => {
-    setScreen("problem");
+  const open = async (code: string, contestPage = false) => {
+    if (!contestPage) setScreen("problem");
     if (code === problem?.code) {
+      if (contestPage) {
+        setProblem({ ...problem, contestPage });
+        setScreen("problem");
+      }
       setDialog(null);
       return;
     }
@@ -160,7 +167,7 @@ export function App() {
     setLoading(code);
     setLoadError(null);
     try {
-      const statement = code === SCRATCH ? null : parseStatement(await fetchProblem(code, false));
+      const statement = code === SCRATCH ? null : parseStatement(await fetchProblem(code, false, contestPage));
       if (mine !== request.current) return;
       await leaveEditor();
       const [saved, custom] = await Promise.all([loadSource(code, language.id), loadTests(code)]);
@@ -173,7 +180,8 @@ export function App() {
       setSelectedId(null);
       setSubmissions([]);
       setSheets([]);
-      setProblem({ code, statement });
+      setProblem({ code, statement, contestPage });
+      if (contestPage) setScreen((current) => current === "contest" ? "problem" : current);
       setDialog(null);
       if (statement) {
         addRecent({ code, title: statement.title });
@@ -182,8 +190,12 @@ export function App() {
       }
     } catch (error) {
       if (mine !== request.current) return;
-      setLoadError(String(error));
-      if (realCode) setDialog("picker");
+      if (contestPage) {
+        notifyError(`Could not open ${code}`, error);
+      } else {
+        setLoadError(String(error));
+        if (realCode) setDialog("picker");
+      }
     } finally {
       if (mine === request.current) setLoading(null);
     }
@@ -191,12 +203,13 @@ export function App() {
 
   const refresh = async () => {
     const code = realCode!;
+    const contestPage = problem!.contestPage;
     const mine = ++request.current;
     setLoading(code);
     try {
-      const statement = parseStatement(await fetchProblem(code, true));
+      const statement = parseStatement(await fetchProblem(code, true, contestPage));
       if (mine !== request.current) return;
-      setProblem({ code, statement });
+      setProblem({ code, statement, contestPage });
       const samples = statement.samples.map((s, i) => ({ ...s, id: `sample-${i}`, custom: false }));
       setTests((all) => [...samples, ...all.filter((t) => t.custom)]);
     } catch (error) {
@@ -333,7 +346,12 @@ export function App() {
 
   const submit = async () => {
     await copy(editor.current!.getSource(), "Code copied. Paste it on Codeforces.");
-    await openUrl("https://codeforces.com/problemset/submit");
+    if (realCode && problem?.contestPage) {
+      const { contest, index } = splitCode(realCode);
+      await openUrl(`https://codeforces.com/contest/${contest}/submit/${index}`);
+    } else {
+      await openUrl("https://codeforces.com/problemset/submit");
+    }
   };
 
   const zoom = (step: number | null) => {
@@ -638,7 +656,10 @@ export function App() {
         problem={problem && { code: realCode, title: problem.statement?.title ?? "Empty editor" }}
       />
       <div className="flex min-h-0 flex-1 pe-1.5 pb-1.5">
-        <Sidebar onSelect={setScreen} screen={screen === "paths" ? "settings" : screen} />
+        <Sidebar
+          onSelect={(next) => setScreen(next === "contests" && activeContest ? "contest" : next)}
+          screen={screen === "paths" ? "settings" : screen === "contest" ? "contests" : screen}
+        />
         <main className="min-w-0 flex-1">
           {problem ? (
             <Group defaultLayout={columns.defaultLayout} onLayoutChanged={columns.onLayoutChanged}>
@@ -647,6 +668,7 @@ export function App() {
                   {problem.statement ? (
                     <StatementPane
                       code={problem.code}
+                      contestPage={problem.contestPage}
                       fontSize={settings.statementSize}
                       onRefresh={() => void refresh()}
                       onToggleExamples={() => updateSettings({ showExamples: !settings.showExamples })}
@@ -669,8 +691,22 @@ export function App() {
                     </section>
                   )}
                 </div>
-                {screen === "contests" ? (
-                  <Contests handle={settings.handle} key={settings.handle} />
+                {screen === "contest" && activeContest ? (
+                  <ContestProblems
+                    contest={activeContest}
+                    key={activeContest.id}
+                    onBack={() => {
+                      setActiveContest(null);
+                      setScreen("contests");
+                    }}
+                    onOpen={(code) => void open(code, true)}
+                    opening={loading}
+                  />
+                ) : screen === "contests" ? (
+                  <Contests handle={settings.handle} key={settings.handle} onOpen={(contest) => {
+                    setActiveContest(contest);
+                    setScreen("contest");
+                  }} />
                 ) : screen === "paths" ? (
                   <CompilerPaths tools={tools} onChange={setTools} onBack={() => setScreen("settings")} />
                 ) : screen !== "problem" && (

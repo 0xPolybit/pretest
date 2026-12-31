@@ -12,7 +12,7 @@ const localTime = new Intl.DateTimeFormat(undefined, {
   weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short",
 });
 
-export function Contests({ handle }: { handle: string }) {
+export function Contests({ handle, onOpen }: { handle: string; onOpen: (contest: Contest) => void }) {
   const key = `registrations:${handle.toLowerCase()}`;
   const [registered, setRegistered] = useState<number[]>(() => read(key, []));
   const [checking, setChecking] = useState(false);
@@ -136,7 +136,7 @@ export function Contests({ handle }: { handle: string }) {
         {contests && !ongoing.length && !upcoming.length && (
           <p className="text-muted-foreground">No ongoing or upcoming contests.</p>
         )}
-        <Rounds title="Ongoing" contests={ongoing} registered={registered} onRegister={register} />
+        <Rounds title="Ongoing" contests={ongoing} registered={registered} onRegister={register} onOpen={onOpen} />
         <Rounds title="Upcoming" contests={upcoming} registered={registered} onRegister={register} />
         {ids && !handle && <p className="text-muted-foreground">Add your handle in Profile to check registration.</p>}
         {ids && checking && <p className="text-muted-foreground" role="status">Checking registrations for {handle}…</p>}
@@ -146,18 +146,20 @@ export function Contests({ handle }: { handle: string }) {
   );
 }
 
-function Rounds({ title, contests, registered, onRegister }: {
+function Rounds({ title, contests, registered, onRegister, onOpen }: {
   title: string;
   contests: Contest[];
   registered: number[];
   onRegister: (id: number) => void;
+  onOpen?: (contest: Contest) => void;
 }) {
   if (!contests.length) return null;
   return (
     <section className="motion-safe:animate-enter">
       <h2 className="font-semibold text-base">{title}</h2>
       <ul className="divide-y">
-        {contests.map(({ id, name, startTimeSeconds, durationSeconds }) => {
+        {contests.map((contest) => {
+          const { id, name, startTimeSeconds, durationSeconds } = contest;
           const details = contestDetails(name);
           const hours = Math.floor(durationSeconds / 3600);
           const minutes = Math.floor(durationSeconds / 60) % 60;
@@ -178,15 +180,22 @@ function Rounds({ title, contests, registered, onRegister }: {
               <div className="flex min-h-7 items-center gap-2 text-sm">
                 <ClockIcon className="size-4 text-muted-foreground" />
                 <span className="text-muted-foreground">{duration}</span>
-                {registered.includes(id) ? (
-                  <span className="ms-auto flex items-center gap-1">
-                    <CheckCircleIcon className="size-4 text-brand motion-safe:animate-pop" /> Registered
-                  </span>
-                ) : (
-                  <Button className="ms-auto" onClick={() => onRegister(id)} size="sm" variant="secondary">
-                    Register
-                  </Button>
-                )}
+                <div className="ms-auto flex items-center gap-2">
+                  {registered.includes(id) ? (
+                    <span className="flex items-center gap-1">
+                      <CheckCircleIcon className="size-4 text-brand motion-safe:animate-pop" /> Registered
+                    </span>
+                  ) : (
+                    <Button onClick={() => onRegister(id)} size="sm" variant="secondary">
+                      Register
+                    </Button>
+                  )}
+                  {onOpen && (
+                    <Button aria-label={`Open contest: ${name}`} onClick={() => onOpen(contest)} size="sm" variant="secondary">
+                      Open contest
+                    </Button>
+                  )}
+                </div>
               </div>
             </li>
           );

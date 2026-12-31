@@ -17,7 +17,8 @@ export function splitCode(code: string): { contest: string; index: string } {
   return { contest, index: code.slice(contest.length) };
 }
 
-export function problemUrl(code: string): string {
+export function problemUrl(code: string, contestPage = false): string {
   const { contest, index } = splitCode(code);
+  if (contestPage) return `https://codeforces.com/contest/${contest}/problem/${index}`;
   return `https://codeforces.com/problemset/problem/${contest}/${index}`;
 }

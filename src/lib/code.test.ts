@@ -25,3 +25,7 @@ test("rejects everything else", () => {
 test("links to the problemset", () => {
   assert.equal(problemUrl("1600F2"), "https://codeforces.com/problemset/problem/1600/F2");
 });
+
+test("keeps the contest and index for live problem links", () => {
+  assert.equal(problemUrl("1600F2", true), "https://codeforces.com/contest/1600/problem/F2");
+});

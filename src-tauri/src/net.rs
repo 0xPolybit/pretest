@@ -58,6 +58,7 @@ pub async fn fetch_problem(
     store: State<'_, Store>,
     code: String,
     refresh: bool,
+    contest_page: Option<bool>,
 ) -> Res<String> {
     if let Some(cached) = store.problem(&code)?
         && !refresh
@@ -66,10 +67,13 @@ pub async fn fetch_problem(
     }
     let (contest, index) = code.split_at(code.bytes().take_while(u8::is_ascii_digit).count());
     let mut error = String::new();
-    for url in [
-        format!("https://codeforces.com/problemset/problem/{contest}/{index}"),
-        format!("https://codeforces.com/contest/{contest}/problem/{index}"),
-    ] {
+    let contest_url = format!("https://codeforces.com/contest/{contest}/problem/{index}");
+    let urls = if contest_page.unwrap_or(false) {
+        vec![contest_url]
+    } else {
+        vec![format!("https://codeforces.com/problemset/problem/{contest}/{index}"), contest_url]
+    };
+    for url in urls {
         let response = client.get(url).send().await.map_err(unreachable)?;
         let status = response.status().as_u16();
         let html = body(response).await?;
@@ -85,6 +89,12 @@ pub async fn fetch_problem(
         };
     }
     Err(error)
+}
+
+#[tauri::command]
+pub async fn fetch_contest(client: State<'_, Client>, contest: u32) -> Res<String> {
+    let url = format!("https://codeforces.com/contest/{contest}");
+    public_page(&client, url, "contest page").await
 }
 
 #[tauri::command]

@@ -1,6 +1,6 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { splitCode } from "./code.ts";
-import type { Contest } from "./contests.ts";
+import { type Contest, contestProblems } from "./contests.ts";
 import { type Submission, submissionStats } from "./profile.ts";
 import { read } from "./settings.ts";
 import type { TestInput, TestResult } from "./tests.ts";
@@ -8,7 +8,8 @@ import type { TestInput, TestResult } from "./tests.ts";
 /** The empty editor. It has no problem code, so its contents live in localStorage. */
 export const SCRATCH = "scratch";
 
-export const fetchProblem = (code: string, refresh: boolean) => invoke<string>("fetch_problem", { code, refresh });
+export const fetchProblem = (code: string, refresh: boolean, contestPage = false) =>
+  invoke<string>("fetch_problem", { code, refresh, contestPage });
 
 export async function loadSource(code: string, language: string): Promise<string | null> {
   if (code === SCRATCH) return localStorage.getItem(`scratch-${language}`);
@@ -77,6 +78,10 @@ async function codeforces<T>(method: string, params: Record<string, string>): Pr
 }
 
 export const fetchContests = () => codeforces<Contest[]>("contest.list", { gym: "false" });
+
+export async function fetchContestProblems(contest: number) {
+  return contestProblems(await invoke<string>("fetch_contest", { contest }), contest);
+}
 
 export const fetchRegistrants = (contest: number, page: number) =>
   invoke<string>("fetch_registrants", { contest, page });

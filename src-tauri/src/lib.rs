@@ -73,6 +73,7 @@ pub fn run() {
             languages::configure_tool,
             net::fetch_json,
             net::fetch_problem,
+            net::fetch_contest,
             net::fetch_submission,
             net::fetch_registrants,
             store::clear_cache,

@@ -26,6 +26,7 @@ function openLink(event: MouseEvent) {
 
 export function StatementPane({
   code,
+  contestPage,
   statement,
   status,
   sheets,
@@ -36,6 +37,7 @@ export function StatementPane({
   onRefresh,
 }: {
   code: string;
+  contestPage: boolean;
   statement: Statement;
   status: "accepted" | "attempted" | null;
   sheets: Sheet[];
@@ -66,7 +68,7 @@ export function StatementPane({
               <IconButton label="Fetch again" loading={refreshing} onClick={onRefresh}>
                 <ArrowClockwiseIcon />
               </IconButton>
-              <IconButton label="Open on Codeforces" onClick={() => openUrl(problemUrl(code))}>
+              <IconButton label="Open on Codeforces" onClick={() => openUrl(problemUrl(code, contestPage))}>
                 <ArrowSquareOutIcon />
               </IconButton>
             </div>

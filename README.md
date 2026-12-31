@@ -35,7 +35,7 @@ Codeforces.
 | **Languages** | 15 languages, using the compilers already on your computer. Code is kept separately for each problem and language. |
 | **Autosave** | Code and tests save as you type. The last three snapshots of each solution can be restored. |
 | **Profile** | Add your handle to see your rating, streaks, activity, submissions and latest unsolved problems, and to import your last submission. |
-| **Contests** | Ongoing and upcoming rounds in your time zone, and which ones you have registered for. |
+| **Contests** | See upcoming rounds and registrations in your time zone. Open ongoing rounds to browse problems and run their samples locally. |
 | **Appearance** | Dark, Black and Light themes, with resizable panels and text. |
 
 Pretest never asks for your Codeforces password. **Submit** copies your code and opens the submit page in your
