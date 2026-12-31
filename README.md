@@ -49,21 +49,30 @@ browser.
 2. The installer is not signed, so Windows may warn you. Choose **More info**, then **Run anyway**.
 3. Install a compiler or interpreter for your language if you don't have one. See [Languages](#languages).
 
+### Debian 12 and 13 (amd64)
+
+Download the `.deb` from the [latest release](https://github.com/0xPolybit/pretest/releases/latest)
+and install it with `apt`.
+
+```bash
+sudo apt install ./Pretest_0.1.2_amd64.deb
+```
+
 ### Arch Linux (x86-64)
 
 Download the `.pkg.tar.zst` from the [latest release](https://github.com/0xPolybit/pretest/releases/latest).
 Install it with `pacman`, then launch **Pretest** from your app menu.
 
 ```bash
-sudo pacman -U ./pretest-0.1.1-1-x86_64.pkg.tar.zst
+sudo pacman -U ./pretest-0.1.2-1-x86_64.pkg.tar.zst
 ```
 
 ### Updates
 
 On versions with in-app updates, the sidebar shows an install button when a signed release is available.
-Click it to save your work and install the release. Pretest reopens your problem afterward. On Arch Linux,
-approve the system prompt so `pacman` can update its installed package. Install the first release with
-this feature manually if you are on v0.1.1 or earlier.
+Click it to save your work and install the release. Pretest reopens your problem afterward. On Debian or
+Arch Linux, approve the system prompt so the package manager can update Pretest. Install v0.1.2 manually
+if you are on v0.1.1 or earlier.
 
 ### From source
 
@@ -195,8 +204,8 @@ cargo test --manifest-path src-tauri/Cargo.toml   # back-end tests; needs Python
 <summary><b>Releasing</b> (maintainers)</summary>
 
 1. Set the same version in `package.json`, `src-tauri/Cargo.toml`, their lockfiles and `packaging/arch/PKGBUILD`. Update `CHANGELOG.md`.
-2. Push a matching tag. GitHub Actions builds and signs both packages, adds `latest.json` and drafts the release.
-3. Verify the Windows installer and the Arch package, then publish the draft.
+2. Push a matching tag. GitHub Actions builds and signs all three packages, adds `latest.json` and drafts the release.
+3. Verify the packages, then publish the draft.
 
 Release signing uses the `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` repository
 secrets. Keep a secure backup of the signing key. Installed builds use its public key to verify updates.
