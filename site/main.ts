@@ -360,17 +360,21 @@ for (const button of document.querySelectorAll<HTMLElement>("[data-theme]")) {
   };
 }
 
-// The download links open the releases page until this finds the installer itself.
+// The releases page remains the fallback if GitHub does not return a package.
 
 fetch("https://api.github.com/repos/0xPolybit/pretest/releases/latest")
   .then((response) => response.json())
   .then(({ assets }: { assets: { browser_download_url: string }[] }) => {
-    const installer = assets.find((a) => a.browser_download_url.endsWith(".exe"));
-    if (!installer) return;
-    for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-download]")) {
-      link.href = installer.browser_download_url;
-      // The download keeps this page open, so show how to get past the Windows warning.
-      link.addEventListener("click", () => $("#download").scrollIntoView({ block: "center", behavior: "smooth" }));
+    for (const [platform, suffix] of [["windows", "_x64-setup.exe"], ["arch", "-x86_64.pkg.tar.zst"]]) {
+      const asset = assets.find((item) => item.browser_download_url.endsWith(suffix));
+      if (!asset) continue;
+      for (const link of document.querySelectorAll<HTMLAnchorElement>(`[data-download="${platform}"]`)) {
+        link.href = asset.browser_download_url;
+        link.addEventListener("click", () => $("#download").scrollIntoView({
+          block: "center",
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+        }));
+      }
     }
   })
   .catch(() => {});
