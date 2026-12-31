@@ -7,7 +7,8 @@ url='https://github.com/0xPolybit/pretest'
 license=('MIT')
 depends=('webkit2gtk-4.1' 'librsvg' 'xdotool' 'xdg-utils')
 makedepends=('nodejs-lts-krypton' 'npm' 'rust' 'cmake')
-options=('!debug' '!strip')
+# GCC LTO objects from native dependencies cannot be linked by Arch Rust's LLD.
+options=('!debug' '!strip' '!lto')
 
 build() {
   cd "$startdir/../.."
