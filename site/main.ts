@@ -365,7 +365,11 @@ for (const button of document.querySelectorAll<HTMLElement>("[data-theme]")) {
 fetch("https://api.github.com/repos/0xPolybit/pretest/releases/latest")
   .then((response) => response.json())
   .then(({ assets }: { assets: { browser_download_url: string }[] }) => {
-    for (const [platform, suffix] of [["windows", "_x64-setup.exe"], ["arch", "-x86_64.pkg.tar.zst"]]) {
+    for (const [platform, suffix] of [
+      ["windows", "_x64-setup.exe"],
+      ["debian", "_amd64.deb"],
+      ["arch", "-x86_64.pkg.tar.zst"],
+    ]) {
       const asset = assets.find((item) => item.browser_download_url.endsWith(suffix));
       if (!asset) continue;
       for (const link of document.querySelectorAll<HTMLAnchorElement>(`[data-download="${platform}"]`)) {
