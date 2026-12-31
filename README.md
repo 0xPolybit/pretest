@@ -49,7 +49,14 @@ browser.
 2. The installer is not signed, so Windows may warn you. Choose **More info**, then **Run anyway**.
 3. Install a compiler or interpreter for your language if you don't have one. See [Languages](#languages).
 
-There are no Linux or macOS releases. The back end is tested on both, but the app itself has not been tried there.
+### Arch Linux (x86-64)
+
+Download the `.pkg.tar.zst` from the [latest release](https://github.com/0xPolybit/pretest/releases/latest).
+Install it with `pacman`, then launch **Pretest** from your app menu.
+
+```bash
+sudo pacman -U ./pretest-0.1.1-1-x86_64.pkg.tar.zst
+```
 
 ### From source
 
@@ -180,9 +187,9 @@ cargo test --manifest-path src-tauri/Cargo.toml   # back-end tests; needs Python
 <details>
 <summary><b>Releasing</b> (maintainers)</summary>
 
-1. Set the same version in `package.json` and `src-tauri/Cargo.toml`, and rewrite `CHANGELOG.md` for it.
-2. Push a matching tag, such as `v0.1.0`. GitHub Actions builds the installer and drafts a release.
-3. Try the installer, then publish the draft. Installed copies offer the new version when they next start.
+1. Set the same version in `package.json`, `src-tauri/Cargo.toml`, their lockfiles and `packaging/arch/PKGBUILD`. Update `CHANGELOG.md`.
+2. Push a matching tag, such as `v0.1.1`. GitHub Actions builds both packages and drafts the release.
+3. Verify the Windows installer and the Arch package, then publish the draft.
 
 </details>
 

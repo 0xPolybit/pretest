@@ -1,13 +1,13 @@
 name: Release
 
-# A v* tag drafts a release with the Windows installer. A manual run only builds it.
+# A v* tag drafts a release after both packages build. A manual run only builds them.
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   windows:
@@ -28,12 +28,56 @@ jobs:
       - run: npm run tauri build -- --bundles nsis -- --locked
       - uses: actions/upload-artifact@v5
         with:
-          name: installer
+          name: windows-x64
           path: src-tauri/target/release/bundle/nsis/*.exe
           if-no-files-found: error
+
+  arch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - if: github.ref_type == 'tag'
+        run: grep -Fx "pkgver=${GITHUB_REF_NAME#v}" packaging/arch/PKGBUILD
+      - name: Build and verify the Arch Linux package
+        run: |
+          docker run --rm -v "$PWD:/workspace" -w /workspace archlinux:base-devel bash -euo pipefail -c '
+            pacman -Syu --noconfirm --needed webkit2gtk-4.1 librsvg xdotool xdg-utils \
+              nodejs-lts-krypton npm rust cmake python desktop-file-utils
+            useradd --create-home builder
+            cp -a /workspace /tmp/pretest-build
+            chown -R builder:builder /tmp/pretest-build
+            cd /tmp/pretest-build/packaging/arch
+            runuser -u builder -- makepkg --noconfirm
+            pacman -U --noconfirm pretest-*.pkg.tar.zst
+            pacman -Q pretest
+            desktop-file-validate /usr/share/applications/pretest.desktop
+            ldd /usr/bin/pretest | tee /tmp/pretest-libraries
+            if grep -q "not found" /tmp/pretest-libraries; then exit 1; fi
+            cp pretest-*.pkg.tar.zst /workspace/packaging/arch/
+          '
+      - uses: actions/upload-artifact@v5
+        with:
+          name: arch-x86_64
+          path: packaging/arch/pretest-*.pkg.tar.zst
+          if-no-files-found: error
+
+  draft:
+    if: github.ref_type == 'tag'
+    needs: [windows, arch]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Draft the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" src-tauri/target/release/bundle/nsis/*.exe \
+          gh release create "$GITHUB_REF_NAME" release-assets/*.exe release-assets/*.pkg.tar.zst \
             --draft --verify-tag --title "Pretest ${GITHUB_REF_NAME#v}" --notes-file CHANGELOG.md

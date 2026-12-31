@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Pretest
+Comment=A focused desktop IDE for Codeforces
+Exec=pretest %u
+Icon=pretest
+Terminal=false
+Categories=Development;IDE;
+MimeType=x-scheme-handler/pretest;

@@ -1,13 +1,10 @@
-The first release of Pretest, a focused desktop IDE for Codeforces.
+## Pretest v0.1.1
 
-- Open any problem by its code or link, with its rating and tags. Opened problems stay available offline.
-- Run the sample pretests and your own with one key, with verdicts worded like Codeforces.
-- Write in 15 languages, using the compilers already on your computer.
-- Your code and tests save as you type, and the last three snapshots can be restored.
-- Add your handle to see your rating, activity, submissions and latest unsolved problems, and to import your
-  last submission.
-- See ongoing and upcoming contests, and which ones you have registered for.
-- Choose the Dark, Black or Light theme.
+- Open ongoing Codeforces contests and browse their problems in Pretest. Pick a problem to read its statement, write a solution and run the sample tests. Submit opens the contest’s Codeforces submission form.
+- Pretests now ignore capitalization in `YES` and `NO` answers even when the output also contains other values.
+- The [project website](https://0xpolybit.github.io/pretest/) has an interactive demo.
 
-**Windows 10 and 11 only.** The installer is not signed, so Windows may warn you: choose **More info**, then
-**Run anyway**. Solutions run with your own permissions and are not sandboxed, so only run code you trust.
+### Install
+
+- **Windows 10 and 11 (x64)**. Run `Pretest_0.1.1_x64-setup.exe`. If SmartScreen flags the unsigned installer, choose **More info**, then **Run anyway**.
+- **Arch Linux (x86-64)**. Run `sudo pacman -U ./pretest-0.1.1-1-x86_64.pkg.tar.zst`.

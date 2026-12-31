@@ -1,0 +1,24 @@
+pkgname=pretest
+pkgver=0.1.1
+pkgrel=1
+pkgdesc='A focused desktop IDE for Codeforces'
+arch=('x86_64')
+url='https://github.com/0xPolybit/pretest'
+license=('MIT')
+depends=('webkit2gtk-4.1' 'librsvg' 'xdotool' 'xdg-utils')
+makedepends=('nodejs-lts-krypton' 'npm' 'rust' 'cmake')
+options=('!debug' '!strip')
+
+build() {
+  cd "$startdir/../.."
+  npm ci
+  npm run tauri build -- --no-bundle -- --locked
+}
+
+package() {
+  cd "$startdir/../.."
+  install -Dm755 src-tauri/target/release/pretest "$pkgdir/usr/bin/pretest"
+  install -Dm644 packaging/arch/pretest.desktop "$pkgdir/usr/share/applications/pretest.desktop"
+  install -Dm644 src-tauri/icons/128x128.png "$pkgdir/usr/share/icons/hicolor/128x128/apps/pretest.png"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/pretest/LICENSE"
+}
